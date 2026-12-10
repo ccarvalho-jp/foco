@@ -1,0 +1,50 @@
+# Flutter/Dart
+**/doc/api/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+build/
+coverage/
+
+# Drift / generated code
+*.g.dart.bak
+*.drift.dart
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# Android
+android/.gradle/
+android/captures/
+android/local.properties
+android/key.properties
+android/app/debug/
+android/app/profile/
+android/app/release/
+*.jks
+*.keystore
+
+# iOS/macOS/Windows/Linux/Web (fora do escopo do MVP, mantidos ignorados)
+ios/Pods/
+macos/Pods/
+*.xcworkspace
+web/.dart_tool/
+
+# Segredos e ambiente
+.env
+.env.*
+!.env.example
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Cobertura e artefatos de teste
+test/**/failures/
+integration_test/**/failures/
