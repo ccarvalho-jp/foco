@@ -32,16 +32,25 @@ estudo por disciplina — sem depender de internet nem de conta em nuvem.
 | Notificações | Notificações locais nativas + alarmes Android |
 | Fuso | `America/Fortaleza` (semana segunda→domingo, reset segunda 00:00) |
 
-## Como rodar (placeholder — preenchido no scaffold)
+## Como rodar
 
 ```bash
-# Requisitos: Flutter 3.x estável, Android SDK, um emulador ou aparelho Android.
+# Requisitos: Flutter 3.38.x estável, Android SDK e um emulador/parelho Android.
 flutter pub get
+
+# Rodar no emulador/parelho Android conectado:
 flutter run
+
+# Qualidade:
+flutter analyze
+flutter test
 ```
 
-> Documentação completa de execução, seeders de demonstração e capturas de tela
-> entram nos próximos gates. Nada aqui promete o que ainda não existe.
+O app é Android-only no MVP. Selecione um dispositivo Android com
+`flutter devices` antes de rodar.
+
+> Seeders de demonstração, capturas de tela e detalhes de execução entram nos
+> próximos gates. Nada aqui promete o que ainda não existe.
 
 ## Especificação
 
