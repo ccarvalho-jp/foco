@@ -1,7 +1,7 @@
 # Tasks — MVP Foco
 
 Atualizado em: 2026-12-10
-Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro para executar)`
+Status geral: `[x] Gate 1 aprovado em 2026-12-10; M1 bloqueado por B04 (cota dos modelos free)`
 
 ## Convenções
 
@@ -25,7 +25,7 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 - [x] RN3.1–RN3.9 cobertas com critérios de aceite testáveis.
 - [x] Modelo de dados, casos de uso/repositórios, lifecycle do Pomodoro, agendamento/reagendamento, overdue/streak/semana, "Sem disciplina", offline-first, acessibilidade e plano de testes definidos.
 - [x] Tasks atômicas com gates.
-**Gate:** revisão do Maestro no Gate 1.
+**Gate:** revisão do Maestro no Gate 1 — **aprovado em 2026-12-10**.
 **Rastreia:** RN3.1–RN3.9, MVP, regras gerais.
 
 ### T01 — Bootstrap do repositório
@@ -112,22 +112,23 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Rastreia:** R01, R11.
 
 ### T08 — CRUD de tarefas (RN3.2)
-**Quo:** Repositório/casos de uso e telas de criar/editar/excluir tarefa (título, disciplina, prazo via date+time picker, prioridade, status); concluir/reabrir gerencia `completedAt`.
+**O quê:** Repositório/casos de uso e telas de criar/editar/excluir tarefa (título, disciplina, **prazo opcional** via date+time picker, prioridade, status); concluir/reabrir gerencia `completedAt`.
 **Onde:** `lib/data/repositories/task_repository.dart`, `lib/features/tasks/`
 **Depende de:** T07 · **Paralela:** N
 **Feito quando:**
-- [ ] Criar exige título e prazo; defaults média/pendente.
+- [ ] Criar exige título; **prazo é opcional**; defaults média/pendente.
 - [ ] `disciplineId` pode ser nulo ("Sem disciplina").
 - [ ] Concluir grava `completedAt`; reabrir limpa.
 **Gate:** `flutter test test/{unit,widget}/tasks` → exit 0.
 **Rastreia:** R02.
 
 ### T09 — Ordenação e atraso automático (RN3.3) `[P]`
-**O quê:** Serviço `ordering` (atrasadas → pendentes por `dueAt` → concluídas) e derivação `isOverdue` com relógio; selo textual "Atrasada" + ícone na linha.
+**O quê:** Serviço `ordering` (atrasadas → pendentes **com prazo** por `dueAt` → pendentes **sem prazo** → concluídas) e derivação `isOverdue` (`dueAt != null && dueAt < now && status != DONE`) com relógio; selo textual "Atrasada" + ícone na linha.
 **Onde:** `lib/domain/services/ordering.dart`, `lib/features/tasks/widgets/`
 **Depende de:** T08, T04 · **Paralela:** S (paralelo com T10)
 **Feito quando:**
 - [ ] Ordenação determinística conforme a spec, com casos de empate.
+- [ ] Tarefa **sem prazo** nunca atrasa e fica **depois** das com prazo.
 - [ ] Avançar o relógio falso além do `dueAt` move a tarefa ao topo sem reabrir.
 - [ ] Atraso nunca depende só de cor.
 **Gate:** `flutter test test/unit/ordering test/widget/tasks_overdue` → exit 0.
@@ -158,11 +159,11 @@ Status geral: `[x] Em planejamento (Gate 1 concluído; aguardando ok do Maestro 
 **Rastreia:** R04.
 
 ### T12 — ReminderScheduler: agendar/cancelar/reagendar (RN3.4)
-**O quê:** Cálculo dos gatilhos 1 dia/1 h (offsets configuráveis, só futuros), agendar/cancelar por tarefa, `rescheduleAll`, guardando `notifications_enabled`.
+**O quê:** Cálculo dos gatilhos 1 dia/1 h (offsets configuráveis, só futuros) para tarefas **com prazo**, agendar/cancelar por tarefa, `rescheduleAll`, guardando `notifications_enabled`.
 **Onde:** `lib/data/notifications/reminder_scheduler.dart`
 **Depende de:** T11, T08, T04 · **Paralela:** N
 **Feito quando:**
-- [ ] Prazo >24 h → 2 gatilhos; <24 h → 1 gatilho; concluída/passada → 0.
+- [ ] Prazo >24 h → 2 gatilhos; <24 h → 1 gatilho; concluída/passada/**sem prazo** → 0.
 - [ ] Concluir/excluir cancela; reabrir reagenda (com serviço falso, relógio falso).
 - [ ] Toggles/offsets de Ajustes alteram o agendamento.
 **Gate:** `flutter test test/unit/reminder_scheduler` → exit 0.

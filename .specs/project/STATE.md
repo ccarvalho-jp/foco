@@ -77,16 +77,15 @@ Atualizado em: 2026-12-10
 ## Sessão atual
 
 **Última atividade:** 2026-12-10
-**Feature em progresso:** MVP — Gate 1 (spec)
-**Próxima ação:** aguardar revisão do Maestro; ao aprovar, iniciar M1/T02 (scaffold)
-e destravar B02 (emulador Android).
+**Feature em progresso:** MVP — Gate 1 **aprovado**; spec/design/tasks atualizados para `dueAt` opcional
+**Próxima ação:** M1 **bloqueado por B04** (cota dos modelos free do OpenCode esgotada). Quando o dono trocar para um modelo com cota, iniciar M1/T02 (scaffold) usando os agentes/skills do ECC (`dart-flutter-patterns`, `flutter-dart-code-review`, `design-system`, `accessibility`), delegando aos chats Infra #3/Back #3/Front #3 o que não conflitar; revisão e commits centralizados no agente Foco. Destravar B02 (emulador Android).
 **Contexto a carregar:** `PROJECT.md`, `features/mvp/spec.md`, `features/mvp/design.md`,
 `features/mvp/tasks.md`.
 
 ## Decisões do Gate 1 (2026-12-10)
 
 - Pomodoro: só fase de foco **concluída** gera StudySession; cancelar/interromper não registra minutos.
-- `dueAt` **opcional**: tarefa sem prazo nunca é atrasada e não gera lembretes; na ordenação fica após as tarefas com prazo. Atualizar spec/design/tasks no M1.
+- `dueAt` **opcional**: tarefa sem prazo nunca é atrasada e não gera lembretes; na ordenação fica após as tarefas com prazo. **Aplicado em spec/design/tasks em 2026-12-10 (antes do M1).**
 - Comemoração da meta 1x por semana via `last_celebrated_week_start`.
 - Fuso: local do aparelho (alvo `America/Fortaleza`), injetável; testes fixos em America/Fortaleza.
 - StudySession: `startedAt` UTC + `localDate` snapshot na escrita; mudança de fuso não reescreve histórico.

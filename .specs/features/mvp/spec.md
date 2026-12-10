@@ -27,7 +27,7 @@ resolve as duas coisas juntas, sem depender de internet.
 | ID | Requisito | Prioridade | Rastreia |
 |---|---|---|---|
 | R01 | CRUD de disciplinas: nome (obrigatório, único na prática da lista), cor e professor (opcional); a cor identifica a disciplina em toda a UI | Must | RN3.1 |
-| R02 | CRUD de tarefas: título, disciplina (ou "Sem disciplina"), prazo, prioridade (baixa/média/alta) e status (pendente/em andamento/concluída) | Must | RN3.2 |
+| R02 | CRUD de tarefas: título, disciplina (ou "Sem disciplina"), prazo (opcional), prioridade (baixa/média/alta) e status (pendente/em andamento/concluída) | Must | RN3.2 |
 | R03 | Atraso automático: tarefa vencida e não concluída é tratada como atrasada e aparece no topo da lista | Must | RN3.3 |
 | R04 | Lembretes locais 1 dia e 1 hora antes da entrega, configuráveis; sem permissão de notificação, o aviso aparece na lista de tarefas | Must | RN3.4 |
 | R05 | Pomodoro 25/5 configurável, uma sessão ativa por vez, estado persistido (sobrevive a background/kill); ao concluir, os minutos são registrados na disciplina | Must | RN3.5 |
@@ -59,30 +59,34 @@ resolve as duas coisas juntas, sem depender de internet.
 ### 2. Tarefa e ordenação (RN3.2, RN3.3)
 
 - Campos: `title` (1–120 chars), `disciplineId` (nulo = "Sem disciplina"),
-  `dueAt` (obrigatório — data/hora de entrega), `priority`
-  (`LOW`/`MEDIUM`/`HIGH`, default `MEDIUM`), `status`
+  `dueAt` (**opcional** — data/hora de entrega; ausente = "sem prazo"),
+  `priority` (`LOW`/`MEDIUM`/`HIGH`, default `MEDIUM`), `status`
   (`PENDING`/`IN_PROGRESS`/`DONE`, default `PENDING`), `completedAt` (preenchido
   quando `DONE`; limpo ao reabrir).
-- **Atraso é derivado, nunca armazenado:** `isOverdue = dueAt < now() &&
-  status != DONE`. Calculado na leitura com o relógio atual, para que a virada do
-  tempo não deixe estado velho.
+- **Atraso é derivado, nunca armazenado:** `isOverdue = dueAt != null &&
+  dueAt < now() && status != DONE`. Tarefa **sem prazo nunca é atrasada**.
+  Calculado na leitura com o relógio atual, para que a virada do tempo não deixe
+  estado velho.
 - **Ordenação da lista de tarefas** (determinística):
   1. Atrasadas (`isOverdue`) por `dueAt` crescente (mais vencida primeiro).
-  2. Pendentes/em andamento não atrasadas por `dueAt` crescente.
-  3. Concluídas por `completedAt` decrescente.
-  4. Empate: prioridade (alta→baixa) e depois `title` (collation base, sem
-     acento).
+  2. Pendentes/em andamento **com prazo** (não atrasadas) por `dueAt` crescente.
+  3. Pendentes/em andamento **sem prazo** (depois das com prazo), por prioridade
+     (alta→baixa) e depois `title`.
+  4. Concluídas por `completedAt` decrescente.
+  5. Empate dentro de cada grupo: prioridade (alta→baixa) e depois `title`
+     (collation base, sem acento).
 - Marcar como `DONE` grava `completedAt = now()` e cancela lembretes pendentes;
   reabrir (`PENDING`/`IN_PROGRESS`) limpa `completedAt` e reagenda lembretes.
-- Tarefas sem prazo no passado nunca são "atrasadas"; com `dueAt` no futuro,
-  nunca.
+- Tarefa sem prazo não gera lembrete nem entra em "atrasadas"; continua na lista,
+  no grupo "sem prazo".
 
 ### 3. Lembretes (RN3.4)
 
-- Para cada tarefa **não concluída** com `dueAt` no futuro e lembretes ligados,
-  agendar até dois gatilhos:
+- Para cada tarefa **não concluída** e **com prazo** (`dueAt` definido) no futuro e
+  lembretes ligados, agendar até dois gatilhos:
   - **1 dia antes:** `dueAt − dayBeforeOffset` (default 24 h).
   - **1 hora antes:** `dueAt − hourBeforeOffset` (default 1 h).
+- Tarefa **sem prazo** não gera nenhum gatilho.
 - Só agenda gatilho cujo instante ainda está no futuro no momento do agendamento;
   se `dueAt` estiver a menos de 24 h, o gatilho de 1 dia é omitido.
 - `dayBeforeOffset`, `hourBeforeOffset` e os dois liga/desliga são configuráveis
@@ -244,7 +248,7 @@ Na janela da semana corrente, a tela Progresso mostra:
 
 ### R02 — Tarefas
 
-- [ ] Criar tarefa exige título e prazo; prioridade default média; status default pendente.
+- [ ] Criar tarefa exige título; prazo é **opcional**; prioridade default média; status default pendente.
 - [ ] Tarefa pode ficar sem disciplina (`disciplineId = NULL` → "Sem disciplina").
 - [ ] Editar título/prazo/prioridade/disciplina/status persiste e reordena.
 - [ ] Marcar como concluída grava `completedAt`; reabrir limpa `completedAt`.
@@ -252,6 +256,7 @@ Na janela da semana corrente, a tela Progresso mostra:
 ### R03 — Atraso automático
 
 - [ ] Tarefa com `dueAt` no passado e status ≠ concluída aparece no topo, com selo textual "Atrasada".
+- [ ] **Tarefa sem prazo nunca é atrasada** e fica depois das tarefas com prazo.
 - [ ] Concluir uma tarefa atrasada a remove do topo.
 - [ ] A virada do tempo (relógio falso avançando além do `dueAt`) torna a tarefa atrasada sem reabrir o app.
 - [ ] Tarefa concluída nunca é atrasada.
@@ -259,6 +264,7 @@ Na janela da semana corrente, a tela Progresso mostra:
 ### R04 — Lembretes
 
 - [ ] Tarefa com prazo >24 h gera dois gatilhos; prazo <24 h gera só o de 1 h.
+- [ ] **Tarefa sem prazo não gera nenhum gatilho.**
 - [ ] Concluir/excluir tarefa cancela os gatilhos; reabrir reagenda.
 - [ ] Sem permissão: nada é agendado e a faixa in-app aparece na lista; conceder permissão reagenda tudo.
 - [ ] Exact alarm indisponível cai para inexato sem erro visível.
@@ -344,18 +350,22 @@ Na janela da semana corrente, a tela Progresso mostra:
 | Testar notificação no host | Cobertura fraca | `integration_test` em emulador; unidade cobre a lógica de agendamento |
 | Golden tests sensíveis a fonte | Flaky | Fontes empacotadas e fixas; comparar só telas-chave |
 
-## Suposições e decisões a validar
+## Suposições e decisões
 
-1. **Só foco concluído gera sessão.** Fase de foco cancelada não registra minutos.
-   Alternativa a validar: registrar minutos parciais ao parar (mais “honesto”,
-   porém fora do texto literal de RN3.5).
-2. **`dueAt` é obrigatório** para toda tarefa (RN3.2 lista “data de entrega”). Se
-   o Maestro quiser tarefas sem prazo, o modelo passa a aceitar `dueAt` nulo e a
-   regra de atraso/lembrete ignora essas tarefas.
-3. **Comemoração da meta** é exibida uma vez por semana (`lastCelebratedWeekStart`).
+Confirmadas pelo Maestro no Gate 1 (2026-12-10):
+
+1. **Só foco concluído gera sessão.** Fase de foco cancelada/interrompida não
+   registra minutos.
+2. **`dueAt` é opcional.** Tarefa sem prazo nunca é atrasada, não gera lembretes
+   e fica **depois** das tarefas com prazo na ordenação.
+3. **Comemoração da meta** é exibida uma vez por semana
+   (`lastCelebratedWeekStart`).
 4. **Exclusão de tarefa concluída** apenas a remove da lista; não afeta sessões.
 5. **Nome de disciplina duplicado** é permitido no banco, com aviso na UI.
-6. **Fuso = local do aparelho** (alvo Fortaleza), não fixo em código.
+6. **Fuso = local do aparelho** (alvo Fortaleza), não fixo em código; testes
+   fixados em `America/Fortaleza`.
+7. **`StudySession`:** `startedAt` em UTC + `localDate` gravado na escrita;
+   mudança de fuso **não** reescreve histórico (trade-off de agregação rápida).
 
 ## Matriz de rastreabilidade
 

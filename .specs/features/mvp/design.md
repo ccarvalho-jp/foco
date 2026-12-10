@@ -158,6 +158,12 @@ Todas as datas são armazenadas como instantes UTC (`INTEGER`, epoch ms) e
 renderizadas no fuso local. `local_date` é a data local (`yyyy-MM-dd`) calculada
 com o fuso do app no momento da escrita.
 
+> **Trade-off (`local_date`):** gravar a data local na escrita permite agregação
+> rápida por dia (SQL) para streak e semana, mas fica "presa" ao fuso vigente no
+> momento do registro. Uma mudança de fuso **não reescreve** o histórico — as
+> sessões antigas mantêm a data com que foram registradas. Aceitável no MVP (alvo
+> `America/Fortaleza`); documentado para eventual revisão em v2.
+
 ### `disciplines`
 
 | Coluna | Tipo | Regras |
@@ -178,7 +184,7 @@ com o fuso do app no momento da escrita.
 | id | TEXT | PK (UUID) |
 | discipline_id | TEXT | NULL, FK `disciplines(id)` **ON DELETE SET NULL** |
 | title | TEXT | NOT NULL, 1–120 chars |
-| due_at | INTEGER | NOT NULL (epoch) |
+| due_at | INTEGER | **NULL (epoch)** — prazo opcional; NULL = "sem prazo" |
 | priority | TEXT | NOT NULL (`LOW`/`MEDIUM`/`HIGH`), default `MEDIUM` |
 | status | TEXT | NOT NULL (`PENDING`/`IN_PROGRESS`/`DONE`), default `PENDING` |
 | completed_at | INTEGER | NULL (preenchido quando `DONE`) |
@@ -311,7 +317,7 @@ falso, usado tanto pelo timer da UI quanto pela recuperação e pelo service.
   exact não interrompe o agendamento.
 - `ReminderScheduler.scheduleForTask(task)`:
   1. Cancela IDs da tarefa.
-  2. Se `status == DONE` ou `dueAt` no passado → não agenda.
+  2. Se `status == DONE`, `dueAt` nulo ou `dueAt` no passado → não agenda.
   3. Monta gatilhos `dueAt − offset` (1 dia/1 h) respeitando toggles e só com
      instante futuro.
   4. Agenda via `NotificationService`.
@@ -330,9 +336,10 @@ falso, usado tanto pelo timer da UI quanto pela recuperação e pelo service.
 
 ## Overdue, semana e streak
 
-- **Overdue (RN3.3):** derivado na leitura — `dueAt < clock.now() && status !=
-  DONE`. Sem coluna de atraso; a UI reage ao relógio (um `Ticker` leve na lista ou
-  recomputação ao abrir/focar).
+- **Overdue (RN3.3):** derivado na leitura — `dueAt != null && dueAt <
+  clock.now() && status != DONE`. Tarefa sem prazo nunca é atrasada. Sem coluna de
+  atraso; a UI reage ao relógio (um `Ticker` leve na lista ou recomputação ao
+  abrir/focar). Ordenação: atrasadas → com prazo (por `dueAt`) → sem prazo → concluídas.
 - **Semana (R10):** `WeekWindow.of(now, tz)` → `[mondayStart, nextMondayStart)`
   no fuso local. Usado por meta, estatísticas e rótulo "Semana de X–Y".
 - **Streak (RN3.9):** a partir de `SELECT DISTINCT local_date FROM

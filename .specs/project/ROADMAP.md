@@ -16,7 +16,7 @@ commit coeso.
 |---|---|---|---|---|
 | M0 | Especificação | PROJECT, ROADMAP, STATE, spec, design, tasks | Gate 1 revisado pelo Maestro | Concluído — aprovado em 2026-12-10 |
 | M1 | Fundação | Scaffold Flutter Android-only, Drift + migrations, tema/identidade M3, navegação por abas, relógio/fuso injetáveis, lint estrito, CI inicial | App sobe no emulador; `flutter analyze`/`flutter test` verdes; banco cria/migra in-memory | Pendente |
-| M2 | Disciplinas e tarefas | CRUD de disciplinas (cor/professor) e tarefas (prazo/prioridade/status); atraso automático (RN3.3); bucket "Sem disciplina"; exclusão com confirmação (RN3.8) | RN3.1/RN3.2/RN3.3/RN3.8 com testes; lista ordena atrasadas no topo | Pendente |
+| M2 | Disciplinas e tarefas | CRUD de disciplinas (cor/professor) e tarefas (prazo opcional/prioridade/status); atraso automático (RN3.3); bucket "Sem disciplina"; exclusão com confirmação (RN3.8) | RN3.1/RN3.2/RN3.3/RN3.8 com testes; lista ordena atrasadas no topo | Pendente |
 | M3 | Lembretes | Agendamento 1 dia/1 hora, permissão POST_NOTIFICATIONS, fallback in-app, exact alarm + fallback inexato, reagendar em BOOT_COMPLETED e mudança de fuso (RN3.4) | Testes de agendamento com relógio falso + integração Android em emulador | Pendente |
 | M4 | Pomodoro | 25/5 configurável, uma sessão ativa, persistência de estado, foreground service, registro de minutos na disciplina (RN3.5) | Sessão sobrevive a kill/background; minutos só em foco concluído | Pendente |
 | M5 | Meta e estatísticas | Meta semanal única, barra/comemoração, semana seg→dom + reset segunda 00:00, minutos por disciplina, tarefas concluídas, streak (RN3.6/RN3.9) | Cálculos determinísticos com relógio falso; virada de semana testada | Pendente |

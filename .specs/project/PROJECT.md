@@ -30,7 +30,7 @@ Foco junta as três coisas num app local, rápido e silencioso.
 
 1. CRUD de disciplinas (nome, cor, professor opcional); a cor identifica a
    disciplina em toda a interface.
-2. CRUD de tarefas (título, disciplina, prazo, prioridade alta/média/baixa,
+2. CRUD de tarefas (título, disciplina, prazo opcional, prioridade alta/média/baixa,
    status pendente/em andamento/concluída).
 3. Atraso automático: vencida e não concluída → atrasada, no topo da lista.
 4. Lembretes locais 1 dia e 1 hora antes da entrega, configuráveis, com fallback
