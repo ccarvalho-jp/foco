@@ -154,9 +154,9 @@ Lembretes: task upsert/status → ReminderScheduler → NotificationService → 
 
 ## Modelo de dados (Drift)
 
-Todas as datas são armazenadas como instantes UTC (`INTEGER`, epoch ms) e
-renderizadas no fuso local. `local_date` é a data local (`yyyy-MM-dd`) calculada
-com o fuso do app no momento da escrita.
+Todas as datas são armazenadas como instantes UTC (Drift `INTEGER`, unix
+timestamp) e renderizadas no fuso local. `local_date` é a data local
+(`yyyy-MM-dd`) calculada com o fuso do app no momento da escrita.
 
 > **Trade-off (`local_date`):** gravar a data local na escrita permite agregação
 > rápida por dia (SQL) para streak e semana, mas fica "presa" ao fuso vigente no
