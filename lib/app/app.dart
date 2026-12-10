@@ -1,33 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'router.dart';
+import 'theme/theme.dart';
 
 /// Root widget of the Foco app.
-///
-/// T02 keeps this minimal on purpose: theme, router and the data layer are
-/// wired in later tasks (T03–T06). The identity/tokens land in T05.
-class FocoApp extends StatelessWidget {
+class FocoApp extends ConsumerWidget {
   const FocoApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final GoRouter router = ref.watch(routerProvider);
+    return MaterialApp.router(
       title: 'Foco',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(useMaterial3: true, colorSchemeSeed: _seed),
-      home: const _Scaffold(),
-    );
-  }
-}
-
-const Color _seed = Color(0xFFB4451E);
-
-class _Scaffold extends StatelessWidget {
-  const _Scaffold();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Foco')),
-      body: const Center(child: Text('Foco')),
+      theme: focoLightTheme,
+      darkTheme: focoDarkTheme,
+      themeMode: ThemeMode.system,
+      locale: const Locale('pt', 'BR'),
+      supportedLocales: const <Locale>[Locale('pt', 'BR')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      routerConfig: router,
     );
   }
 }
