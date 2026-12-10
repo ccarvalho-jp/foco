@@ -1,7 +1,7 @@
 # PROJECT — Foco
 
 Atualizado em: 2026-12-10
-Status: Gate 1 em andamento — spec pronta; design/tasks pendentes (bloqueado por cota do modelo).
+Status: Gate 1 aprovado em 2026-12-10 (spec/design/tasks). Implementação (M1) bloqueada até haver modelo com cota.
 
 ## Visão
 

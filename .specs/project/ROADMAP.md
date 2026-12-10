@@ -14,7 +14,7 @@ commit coeso.
 
 | ID | Milestone | Escopo | Critério de saída | Status |
 |---|---|---|---|---|
-| M0 | Especificação | PROJECT, ROADMAP, STATE, spec, design, tasks | Gate 1 revisado pelo Maestro | Em andamento — spec pronta; design/tasks pendentes (cota do modelo) |
+| M0 | Especificação | PROJECT, ROADMAP, STATE, spec, design, tasks | Gate 1 revisado pelo Maestro | Concluído — aprovado em 2026-12-10 |
 | M1 | Fundação | Scaffold Flutter Android-only, Drift + migrations, tema/identidade M3, navegação por abas, relógio/fuso injetáveis, lint estrito, CI inicial | App sobe no emulador; `flutter analyze`/`flutter test` verdes; banco cria/migra in-memory | Pendente |
 | M2 | Disciplinas e tarefas | CRUD de disciplinas (cor/professor) e tarefas (prazo/prioridade/status); atraso automático (RN3.3); bucket "Sem disciplina"; exclusão com confirmação (RN3.8) | RN3.1/RN3.2/RN3.3/RN3.8 com testes; lista ordena atrasadas no topo | Pendente |
 | M3 | Lembretes | Agendamento 1 dia/1 hora, permissão POST_NOTIFICATIONS, fallback in-app, exact alarm + fallback inexato, reagendar em BOOT_COMPLETED e mudança de fuso (RN3.4) | Testes de agendamento com relógio falso + integração Android em emulador | Pendente |

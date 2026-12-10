@@ -39,9 +39,10 @@ Atualizado em: 2026-12-10
 
 | ID | Bloqueio | Impacto | Responsável | Status |
 |---|---|---|---|---|
-| B01 | Gate 1 incompleto: spec pronta, design/tasks pendentes (cota do modelo free) | Impede iniciar M1 | Maestro / João Pedro | Aberto |
+| B01 | Revisão do Gate 1 pelo Maestro | Impede iniciar M1 | Maestro | Fechado — aprovado em 2026-12-10 |
 | B02 | Emulador Android disponível para integração de notificações/alarmes e E2E | Sem ele, M3/M4/M6 ficam sem validação de dispositivo | João Pedro | Aberto (não bloqueia spec) |
 | B03 | Chats de delegação Infra #3 / Back #3 ocupados com SciWrite M1 e com "Free usage limit reached" | Drafts dessas lanes não chegaram; foram feitos pelo agente Foco | João Pedro / Maestro | Aberto |
+| B04 | Cota dos modelos free do OpenCode esgotada | Impede iniciar M1 via agente | João Pedro | Aberto |
 
 ## Lições aprendidas
 
@@ -81,3 +82,11 @@ Atualizado em: 2026-12-10
 e destravar B02 (emulador Android).
 **Contexto a carregar:** `PROJECT.md`, `features/mvp/spec.md`, `features/mvp/design.md`,
 `features/mvp/tasks.md`.
+
+## Decisões do Gate 1 (2026-12-10)
+
+- Pomodoro: só fase de foco **concluída** gera StudySession; cancelar/interromper não registra minutos.
+- `dueAt` **opcional**: tarefa sem prazo nunca é atrasada e não gera lembretes; na ordenação fica após as tarefas com prazo. Atualizar spec/design/tasks no M1.
+- Comemoração da meta 1x por semana via `last_celebrated_week_start`.
+- Fuso: local do aparelho (alvo `America/Fortaleza`), injetável; testes fixos em America/Fortaleza.
+- StudySession: `startedAt` UTC + `localDate` snapshot na escrita; mudança de fuso não reescreve histórico.
