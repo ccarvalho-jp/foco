@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart' hide isNull;
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foco/data/db/database.dart';
 import 'package:foco/domain/models/enums.dart';
@@ -117,5 +120,30 @@ void main() {
         .getSingle();
     expect(raw.data['priority'], 'HIGH');
     expect(raw.data['status'], 'IN_PROGRESS');
+  });
+
+  test('reopening a file database keeps data (schema v1)', () async {
+    final Directory dir = await Directory.systemTemp.createTemp('foco_db_');
+    addTearDown(() => dir.delete(recursive: true));
+    final File file = File('${dir.path}/foco.sqlite');
+
+    final AppDatabase first = createTestDatabaseOn(NativeDatabase(file));
+    await first.into(first.disciplines).insert(
+          DisciplinesCompanion.insert(
+            id: 'd9',
+            name: 'Álgebra',
+            color: 1,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    await first.close();
+
+    final AppDatabase second = createTestDatabaseOn(NativeDatabase(file));
+    addTearDown(second.close);
+    final List<DisciplineRow> rows =
+        await second.select(second.disciplines).get();
+    expect(rows.single.name, 'Álgebra');
+    expect(second.schemaVersion, 1);
   });
 }

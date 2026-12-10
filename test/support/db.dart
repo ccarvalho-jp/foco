@@ -1,6 +1,7 @@
 import 'dart:ffi';
 import 'dart:io';
 
+import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:foco/data/db/database.dart';
 import 'package:sqlite3/open.dart';
@@ -12,7 +13,7 @@ bool _sqliteLoaderConfigured = false;
 /// so we point the `sqlite3` loader at the runtime library. This only affects
 /// `flutter test`; on Android the app uses the bundled libs from
 /// `sqlite3_flutter_libs`.
-void _configureSqliteLoaderForHost() {
+void configureHostSqlite() {
   if (_sqliteLoaderConfigured) {
     return;
   }
@@ -25,11 +26,14 @@ void _configureSqliteLoaderForHost() {
   _sqliteLoaderConfigured = true;
 }
 
+/// Creates a database on an arbitrary executor (e.g. a temp file).
+AppDatabase createTestDatabaseOn(QueryExecutor executor) {
+  configureHostSqlite();
+  return AppDatabase(executor);
+}
+
 /// Creates an isolated in-memory database for a single test.
 ///
 /// Foreign keys are enabled by the database's `beforeOpen` hook, so
 /// `ON DELETE SET NULL` behaves like production.
-AppDatabase createTestDatabase() {
-  _configureSqliteLoaderForHost();
-  return AppDatabase(NativeDatabase.memory());
-}
+AppDatabase createTestDatabase() => createTestDatabaseOn(NativeDatabase.memory());
