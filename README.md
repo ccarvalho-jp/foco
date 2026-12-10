@@ -49,8 +49,15 @@ flutter test
 O app é Android-only no MVP. Selecione um dispositivo Android com
 `flutter devices` antes de rodar.
 
-> Seeders de demonstração, capturas de tela e detalhes de execução entram nos
-> próximos gates. Nada aqui promete o que ainda não existe.
+> Seeders de demonstração e demais capturas entram nos próximos gates. Nada aqui
+> promete o que ainda não existe.
+
+## Capturas
+
+![App rodando no emulador Android — aba Hoje](docs/screenshots/m1-home.png)
+
+M1: scaffold com as quatro abas (Hoje, Disciplinas, Estudar, Progresso) e estado
+vazio real.
 
 ## Especificação
 
@@ -64,6 +71,6 @@ O app é Android-only no MVP. Selecione um dispositivo Android com
 ## Status
 
 - [x] Gate 1 — Especificação
-- [ ] Gate 2 — Scaffold
+- [x] Gate 2 — Scaffold/Fundação (M1)
 - [ ] Gate 3 — Fatias verticais (RN por RN)
 - [ ] Gate 4 — Fechamento

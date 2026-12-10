@@ -25,6 +25,10 @@ Atualizado em: 2026-12-10
 | 2026-12-10 | Seeders só em `kDebugMode` ou `--dart-define=SEED=true`; fixtures em `test/` | Regra geral do portfólio; nada fixo em produção | Seeder não roda em release de propósito | M6 |
 | 2026-12-10 | Sem telemetria/analytics no MVP | Privacidade e simplicidade | Sem métricas de uso remotas | v2 |
 | 2026-12-10 | Deploy adiado; entrega local + README | Decisão do Maestro em 2026-12-09 | Sem link público no portfólio por ora | v2 |
+| 2026-12-10 | `dependency_overrides: path_provider_foundation 2.5.1` | O 2.6.0 puxa `objective_c`, cujo build hook nativo quebra o `build_runner` no Dart 3.10 | Override de uma impl iOS/macOS que não compila no Android; remover quando o build_runner suportar hooks | Reavaliar no upgrade do Flutter |
+| 2026-12-10 | Loader de `libsqlite3.so.0` no harness de teste | O host só tem o soname runtime; o app Android usa `sqlite3_flutter_libs` | Específico de host, isolado em `test/support/db.dart` | CI |
+| 2026-12-10 | `intl` fixado em 0.20.2 + `flutter_localizations` | O `flutter_localizations` do SDK exige `intl` 0.20.2 | Sem subir `intl` até atualizar o Flutter | Upgrade do Flutter |
+| 2026-12-10 | Fonte do sistema no M1 (tabular figures) | Evita download de fontes no scaffold; identidade já vem de cor/tipografia/escala | IBM Plex Sans/Mono empacetadas ficam para o refinamento de design | M6 |
 
 ## Decisões de design (fonte: draft Front #3, revisado)
 
@@ -42,7 +46,7 @@ Atualizado em: 2026-12-10
 | B01 | Revisão do Gate 1 pelo Maestro | Impede iniciar M1 | Maestro | Fechado — aprovado em 2026-12-10 |
 | B02 | Emulador Android disponível para integração de notificações/alarmes e E2E | Sem ele, M3/M4/M6 ficam sem validação de dispositivo | João Pedro | Aberto (não bloqueia spec) |
 | B03 | Chats de delegação Infra #3 / Back #3 ocupados com SciWrite M1 e com "Free usage limit reached" | Drafts dessas lanes não chegaram; foram feitos pelo agente Foco | João Pedro / Maestro | Aberto |
-| B04 | Cota dos modelos free do OpenCode esgotada | Impede iniciar M1 via agente | João Pedro | Aberto |
+| B04 | Cota dos modelos free do OpenCode esgotada | Impede iniciar M1 via agente | João Pedro | Fechado — modelo Token Harbor (free com cota); M1 executado em 2026-12-10 |
 
 ## Lições aprendidas
 
@@ -53,6 +57,13 @@ Atualizado em: 2026-12-10
   resposta curta funciona melhor que resposta inline (clipping).
 - 2026-12-10 — Regras de tempo (semana, streak, atraso) precisam de um **relógio e
   fuso injetáveis** desde o scaffold, senão viram testes flaky no fim.
+- 2026-12-10 — Os chats Infra/Back/Front #3 são **compartilhados entre projetos**:
+  entregaram os arquivos do Foco e voltaram ao SciWrite. Instruir sempre o caminho
+  absoluto do projeto e tratar a resposta como entrega de arquivos (o agente Foco
+  revisa, integra e commita). Não depender de eles ficarem ociosos.
+- 2026-12-10 — `build_runner` no Dart 3.10 quebra com build hooks nativos
+  (`objective_c` via `path_provider_foundation` 2.6.0); o override para 2.5.1
+  destrava. Testes de host precisam apontar `libsqlite3.so.0`.
 
 ## Deferred ideas
 
@@ -77,10 +88,10 @@ Atualizado em: 2026-12-10
 ## Sessão atual
 
 **Última atividade:** 2026-12-10
-**Feature em progresso:** MVP — Gate 1 **aprovado**; spec/design/tasks atualizados para `dueAt` opcional
-**Próxima ação:** M1 **bloqueado por B04** (cota dos modelos free do OpenCode esgotada). Quando o dono trocar para um modelo com cota, iniciar M1/T02 (scaffold) usando os agentes/skills do ECC (`dart-flutter-patterns`, `flutter-dart-code-review`, `design-system`, `accessibility`), delegando aos chats Infra #3/Back #3/Front #3 o que não conflitar; revisão e commits centralizados no agente Foco. Destravar B02 (emulador Android).
+**Feature em progresso:** M1 (Fundação) **concluído** — T02–T06, gate verde
+**Próxima ação:** revisão do Maestro no gate M1. Ao aprovar, iniciar M2/T07 (CRUD de disciplinas) e T08 (CRUD de tarefas com `dueAt` opcional), com T09 (ordenação/atraso) e T10 (Sem disciplina) em paralelo. Continuar usando agentes/skills do ECC e delegar o que não conflitar; revisão e commits centralizados no agente Foco.
 **Contexto a carregar:** `PROJECT.md`, `features/mvp/spec.md`, `features/mvp/design.md`,
-`features/mvp/tasks.md`.
+`features/mvp/tasks.md`, `features/mvp/design.md` (tokens) e `STATE.md`.
 
 ## Decisões do Gate 1 (2026-12-10)
 

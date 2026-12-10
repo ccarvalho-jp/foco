@@ -390,8 +390,10 @@ decorativa, animação em loop.
   **um acento** terracota-tinta `#B4451E`; semânticas: atraso `#B3261E`,
   sucesso `#3F7A46`, atenção `#8A6100`; paleta fixa de 8 cores de disciplina
   (dessaturadas). Tema escuro por passos de superfície + hairline, sem sombra.
-- **Tipografia:** `IBM Plex Sans` (UI) + `IBM Plex Mono` (números), pesos
-  400/500/600; escala 28/22/18/16/14/12; sentence case; `tabular-nums` à direita.
+- **Tipografia:** no M1, fonte de UI do sistema com `tabular-nums` (sem download de
+  fontes no scaffold). **IBM Plex Sans + IBM Plex Mono empacotadas** entram no
+  refinamento de design (M6). Pesos 400/500/600; escala 28/22/18/16/14/12;
+  sentence case; números alinhados à direita.
 - **Grid:** 4 dp; espaçamento 4/8/12/16/24/32; linha de lista ≥56 dp; padding de
   card 16.
 - **Raio:** aninhado (interno = externo − padding, mín. 4); controles 10, cards 14.

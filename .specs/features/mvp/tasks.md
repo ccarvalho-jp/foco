@@ -1,7 +1,7 @@
 # Tasks — MVP Foco
 
 Atualizado em: 2026-12-10
-Status geral: `[x] Gate 1 aprovado em 2026-12-10; M1 bloqueado por B04 (cota dos modelos free)`
+Status geral: `[x] M1 concluído em 2026-12-10 (T02–T06); gate verde. Próximo: M2.`
 
 ## Convenções
 
@@ -46,11 +46,11 @@ Status geral: `[x] Gate 1 aprovado em 2026-12-10; M1 bloqueado por B04 (cota dos
 **Onde:** `pubspec.yaml`, `analysis_options.yaml`, `lib/`, `.github/workflows/ci.yml`, `android/`
 **Depende de:** T01 · **Paralela:** N
 **Feito quando:**
-- [ ] `flutter run` sobe a tela inicial no emulador.
-- [ ] `flutter analyze` e `flutter test` (smoke) passam.
-- [ ] Lints estritos habilitados (`strict-casts`, `strict-inference`, `strict-raw-types`).
-- [ ] CI roda `flutter analyze` + `flutter test`.
-**Gate:** `flutter analyze && flutter test` → exit 0; smoke no emulador.
+- [x] `flutter run` sobe a tela inicial no emulador (commit `2058cae`).
+- [x] `flutter analyze` e `flutter test` (smoke) passam.
+- [x] Lints estritos habilitados (`strict-casts`, `strict-inference`, `strict-raw-types`).
+- [x] CI roda `flutter analyze` + `flutter test` (commit `2b4dd0e`).
+**Gate:** `flutter analyze && flutter test` → exit 0; smoke no emulador. **OK (2026-12-10).**
 **Rastreia:** R14, R17.
 
 ### T03 — Drift: banco, tabelas, converters e harness in-memory
@@ -58,11 +58,11 @@ Status geral: `[x] Gate 1 aprovado em 2026-12-10; M1 bloqueado por B04 (cota dos
 **Onde:** `lib/data/db/`, `test/support/db.dart`
 **Depende de:** T02 · **Paralela:** N
 **Feito quando:**
-- [ ] `build_runner` gera o código; `AppDatabase` abre in-memory nos testes.
-- [ ] FKs `ON DELETE SET NULL` funcionam (excluir disciplina anula `tasks.discipline_id` e `study_sessions.discipline_id`).
-- [ ] Inserir uma segunda linha em `pomodoro_state` falha (`CHECK(id=1)`).
-- [ ] Teste de reabertura/migration básica passa.
-**Gate:** `dart run build_runner build -d && flutter test test/data/db` → exit 0.
+- [x] `build_runner` gera o código; `AppDatabase` abre in-memory nos testes (commit `0274ca2`).
+- [x] FKs `ON DELETE SET NULL` funcionam (excluir disciplina anula `tasks.discipline_id` e `study_sessions.discipline_id`).
+- [x] Inserir uma segunda linha em `pomodoro_state` falha (`CHECK(id=1)`).
+- [x] Teste de reabertura/migration básica passa (commit `6c553e0`).
+**Gate:** `dart run build_runner build -d && flutter test test/data/db` → exit 0. **OK (6/6).**
 **Rastreia:** R11, R14.
 
 ### T04 — Core de tempo: clock, fuso, semana e data local `[P]`
@@ -70,21 +70,21 @@ Status geral: `[x] Gate 1 aprovado em 2026-12-10; M1 bloqueado por B04 (cota dos
 **Onde:** `lib/core/clock.dart`, `lib/core/time/`, `test/unit/time/`
 **Depende de:** T02 · **Paralela:** S (paralelo com T03/T05)
 **Feito quando:**
-- [ ] Janela de semana correta para um conjunto de datas fixas em `America/Fortaleza`.
-- [ ] `localDate` correto perto da meia-noite (23:59 e 00:01).
-- [ ] Nenhum `DateTime.now()` fora do provider de clock (checar por grep no gate).
-**Gate:** `flutter test test/unit/time` → exit 0.
+- [x] Janela de semana correta para um conjunto de datas fixas em `America/Fortaleza`.
+- [x] `localDate` correto perto da meia-noite (23:59 e 00:01).
+- [x] Nenhum `DateTime.now()` fora do provider de clock (grep: só o próprio `clock.dart`).
+**Gate:** `flutter test test/unit/time` → exit 0. **OK (17/17; commit `8daae97`).**
 **Rastreia:** R10, R14.
 
 ### T05 — Identidade visual e componentes base
-**O quê:** Tema M3 claro/escuro com tokens (cores, tipografia IBM Plex, grid 4 dp, raios), componentes base (linha de lista com lombada, selo de status, botão, campo), fontes empacotadas.
+**O quê:** Tema M3 claro/escuro com tokens (cores, tipografia com `tabular figures`, grid 4 dp, raios), componentes base (linha de lista com lombada, selo de status), fontes empacotadas. No M1 usa a fonte do sistema; IBM Plex empacotada fica para o refinamento (M6). Botão/campo usam primitivos M3 até os formulários (T07/T08).
 **Onde:** `lib/app/theme/`, `lib/features/common/widgets/`
 **Depende de:** T02 · **Paralela:** S (paralelo com T03/T04)
 **Feito quando:**
-- [ ] Tema claro/escuro aplicado; contraste AA nos tokens principais.
-- [ ] Componente de linha de lista renderiza lombada de cor + título + meta.
-- [ ] Golden base de uma linha em claro/escuro passa.
-**Gate:** `flutter test test/widget/theme` + golden → exit 0.
+- [x] Tema claro/escuro aplicado; contraste AA nos tokens principais.
+- [x] Componente de linha de lista renderiza lombada de cor + título + meta (golden).
+- [x] Golden base de uma linha em claro/escuro passa (commit `b08d569`).
+**Gate:** `flutter test test/widget test/golden` → exit 0. **OK (6/6).**
 **Rastreia:** R15, R16.
 
 ### T06 — Navegação e shell de abas
@@ -92,10 +92,10 @@ Status geral: `[x] Gate 1 aprovado em 2026-12-10; M1 bloqueado por B04 (cota dos
 **Onde:** `lib/app/router.dart`, `lib/features/*/…`
 **Depende de:** T05 · **Paralela:** N
 **Feito quando:**
-- [ ] Navegação entre as 4 abas preserva estado e scroll.
-- [ ] Ajustes acessível pelo AppBar.
-- [ ] Widget test de navegação básica passa.
-**Gate:** `flutter test test/widget/navigation` → exit 0; smoke no emulador.
+- [x] Navegação entre as 4 abas preserva estado e scroll (`StatefulShellRoute.indexedStack`).
+- [x] Ajustes acessível pelo AppBar.
+- [x] Widget test de boot/navegação básica passa (`test/widget_test.dart`).
+**Gate:** `flutter test test/widget_test.dart` → exit 0; smoke no emulador. **OK (commit `b4d6edd`).**
 **Rastreia:** R16.
 
 ## Fase 2 — Disciplinas e tarefas
