@@ -1,6 +1,6 @@
 # STATE — Foco
 
-Atualizado em: 2026-12-10
+Atualizado em: 2026-12-11
 
 ## Decisões técnicas
 
@@ -44,7 +44,7 @@ Atualizado em: 2026-12-10
 | ID | Bloqueio | Impacto | Responsável | Status |
 |---|---|---|---|---|
 | B01 | Revisão do Gate 1 pelo Maestro | Impede iniciar M1 | Maestro | Fechado — aprovado em 2026-12-10 |
-| B02 | Emulador Android disponível para integração de notificações/alarmes e E2E | Sem ele, M3/M4/M6 ficam sem validação de dispositivo | João Pedro | Aberto (não bloqueia spec) |
+| B02 | Emulador Android disponível para integração de notificações/alarmes e E2E | Sem ele, M3/M4/M6 ficam sem validação de dispositivo | João Pedro | Fechado — Pixel_3a (API 36) headless usado no E2E (`integration_test`) e nas capturas |
 | B03 | Chats de delegação Infra #3 / Back #3 ocupados com SciWrite M1 e com "Free usage limit reached" | Drafts dessas lanes não chegaram; foram feitos pelo agente Foco | João Pedro / Maestro | Aberto |
 | B04 | Cota dos modelos free do OpenCode esgotada | Impede iniciar M1 via agente | João Pedro | Fechado — modelo Token Harbor (free com cota); M1 executado em 2026-12-10 |
 
@@ -64,6 +64,22 @@ Atualizado em: 2026-12-10
 - 2026-12-10 — `build_runner` no Dart 3.10 quebra com build hooks nativos
   (`objective_c` via `path_provider_foundation` 2.6.0); o override para 2.5.1
   destrava. Testes de host precisam apontar `libsqlite3.so.0`.
+- 2026-12-11 — O CI precisa **fixar `flutter-version: 3.38.5`**: uma stable mais
+  nova exige `intl ^0.20.3`, que conflita com o `intl 0.20.2` do
+  `flutter_localizations`. O pin resolve e não deve ser removido sem subir o
+  `intl` junto.
+- 2026-12-11 — `disableAnimations` do sistema deve zerar as **durações** das
+  rotas (`PageTransitionsBuilder.transitionDuration`), não só trocar o builder;
+  `MaterialPageRoute` lê a duração do builder do tema. Bottom sheets/dialogs
+  recebem `AnimationStyle.noAnimation`.
+- 2026-12-11 — A11y: `Semantics(container: true, excludeSemantics: true, onTap:)`
+  produz **um** nó acionável por controle (checkbox, linha, anel), evitando que o
+  TalkBack leia o texto duas vezes. Alvos de 48 dp e fonte 200% sem corte exigem
+  `SingleChildScrollView` em estados vazios/sheets e `isExpanded: true` nos
+  `DropdownButtonFormField`.
+- 2026-12-11 — E2E no emulador é determinístico com (a) banco em memória, (b)
+  `clockProvider` mutável e (c) foreground service neutro; sem rede e em segundos.
+  O AVD precisa de espaço livre para instalar o APK de debug (~190 MB).
 
 ## Deferred ideas
 
@@ -87,9 +103,11 @@ Atualizado em: 2026-12-10
 
 ## Sessão atual
 
-**Última atividade:** 2026-12-10
-**Feature em progresso:** M1 (Fundação) **concluído** — T02–T06, gate verde
-**Próxima ação:** revisão do Maestro no gate M1. Ao aprovar, iniciar M2/T07 (CRUD de disciplinas) e T08 (CRUD de tarefas com `dueAt` opcional), com T09 (ordenação/atraso) e T10 (Sem disciplina) em paralelo. Continuar usando agentes/skills do ECC e delegar o que não conflitar; revisão e commits centralizados no agente Foco.
+**Última atividade:** 2026-12-11
+**Feature em progresso:** MVP **concluído** — T02–T27, tag `v0.1.0` publicada; CI verde.
+**Próxima ação:** revisão do Maestro no Gate final (T27). Depois: refinamento de
+design (IBM Plex empacotada) e v2 (iOS/Web, nuvem, metas por disciplina) ficam
+fora deste MVP.
 **Contexto a carregar:** `PROJECT.md`, `features/mvp/spec.md`, `features/mvp/design.md`,
 `features/mvp/tasks.md`, `features/mvp/design.md` (tokens) e `STATE.md`.
 
