@@ -1,12 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/clock.dart';
+import '../core/time/tz.dart';
 import '../data/db/database.dart';
 import '../data/db/open_database.dart';
 import '../data/notifications/notification_scheduler.dart';
 import '../data/notifications/notification_service.dart';
 import '../data/notifications/reminder_coordinator.dart';
 import '../data/notifications/reminder_scheduler.dart';
+import '../data/pomodoro/foreground_service.dart';
+import '../data/pomodoro/pomodoro_controller.dart';
 import '../data/repositories/discipline_repository.dart';
 import '../data/repositories/pomodoro_repository.dart';
 import '../data/repositories/settings_repository.dart';
@@ -99,3 +102,15 @@ final Provider<ReminderScheduler> reminderSchedulerProvider =
 
 final Provider<ReminderCoordinator> reminderCoordinatorProvider =
     Provider<ReminderCoordinator>((Ref ref) => ReminderCoordinator(ref));
+
+final Provider<PomodoroController> pomodoroControllerProvider =
+    Provider<PomodoroController>(
+      (Ref ref) => PomodoroController(
+        pomodoroRepository: ref.watch(pomodoroRepositoryProvider),
+        studySessionRepository: ref.watch(studySessionRepositoryProvider),
+        settingsRepository: ref.watch(settingsRepositoryProvider),
+        clock: ref.watch(clockProvider),
+        location: ref.watch(tzLocationProvider),
+        foregroundService: const PomodoroForegroundService(),
+      ),
+    );

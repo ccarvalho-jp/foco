@@ -23,6 +23,7 @@ class _FocoAppState extends ConsumerState<FocoApp> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_bootstrapReminders());
+      unawaited(_recoverPomodoro());
     });
   }
 
@@ -33,6 +34,14 @@ class _FocoAppState extends ConsumerState<FocoApp> {
       await ref.read(reminderCoordinatorProvider).rescheduleAll();
     } on Object {
       // Reminders are a reinforcement; never block the app on them.
+    }
+  }
+
+  Future<void> _recoverPomodoro() async {
+    try {
+      await ref.read(pomodoroControllerProvider).recover();
+    } on Object {
+      // No persisted session is the normal case; recovery cannot block launch.
     }
   }
 

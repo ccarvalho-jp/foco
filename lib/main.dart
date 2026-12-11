@@ -7,6 +7,7 @@ import 'app/app.dart';
 import 'app/providers.dart';
 import 'core/time/tz.dart';
 import 'data/notifications/notification_service.dart';
+import 'data/pomodoro/foreground_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,6 +16,7 @@ Future<void> main() async {
   final tz.Location location = await _resolveDeviceLocation();
   final NotificationService notifications = NotificationService();
   await notifications.init();
+  PomodoroForegroundService.initialize();
 
   runApp(
     ProviderScope(
