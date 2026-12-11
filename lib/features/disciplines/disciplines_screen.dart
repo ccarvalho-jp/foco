@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/motion.dart';
 import '../../app/providers.dart';
 import '../../domain/models/discipline.dart';
 import '../common/widgets/discipline_stripe.dart';
@@ -19,11 +20,16 @@ class DisciplinesScreen extends ConsumerWidget {
 
     return Scaffold(
       body: disciplines.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (Object error, StackTrace stack) => const EmptyState(
-          icon: Icons.error_outline,
-          title: 'Não foi possível carregar',
-          message: 'Tente novamente em instantes.',
+        loading: () => const Center(
+          child: CircularProgressIndicator(semanticsLabel: 'Carregando'),
+        ),
+        error: (Object error, StackTrace stack) => Semantics(
+          liveRegion: true,
+          child: const EmptyState(
+            icon: Icons.error_outline,
+            title: 'Não foi possível carregar',
+            message: 'Tente novamente em instantes.',
+          ),
         ),
         data: (List<Discipline> list) {
           if (list.isEmpty) {
@@ -79,6 +85,7 @@ class DisciplinesScreen extends ConsumerWidget {
         onPressed: () => showDisciplineForm(context),
         icon: const Icon(Icons.add),
         label: const Text('Disciplina'),
+        tooltip: 'Adicionar disciplina',
       ),
     );
   }
@@ -104,6 +111,7 @@ class DisciplinesScreen extends ConsumerWidget {
 
     final bool? confirmed = await showDialog<bool>(
       context: context,
+      animationStyle: motionSafeAnimationStyle(context),
       builder: (BuildContext ctx) => AlertDialog(
         title: Text('Excluir ${discipline.name}?'),
         content: Text(message),

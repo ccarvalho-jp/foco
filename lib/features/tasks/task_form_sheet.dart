@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/motion.dart';
 import '../../app/providers.dart';
 import '../../app/theme/tokens.dart';
 import '../../core/clock.dart';
@@ -20,6 +21,7 @@ Future<void> showTaskForm(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
+    sheetAnimationStyle: motionSafeAnimationStyle(context),
     builder: (BuildContext _) =>
         _TaskForm(existing: existing, initialDisciplineId: initialDisciplineId),
   );
@@ -81,9 +83,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
   Future<void> _save() async {
     final String title = _title.text.trim();
     if (title.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Dê um título à tarefa.')));
+      showStatusMessage(context, 'Dê um título à tarefa.');
       return;
     }
     final DateTime now = ref.read(clockProvider).now();
@@ -105,8 +105,18 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
           createdAt: now,
           updatedAt: now,
         );
-    await ref.read(taskRepositoryProvider).upsert(task);
-    await ref.read(reminderCoordinatorProvider).rescheduleAll();
+    try {
+      await ref.read(taskRepositoryProvider).upsert(task);
+      await ref.read(reminderCoordinatorProvider).rescheduleAll();
+    } on Object {
+      if (mounted) {
+        showStatusMessage(
+          context,
+          'Não foi possível salvar a tarefa. Tente novamente.',
+        );
+      }
+      return;
+    }
     if (mounted) {
       Navigator.of(context).pop();
     }
@@ -117,8 +127,18 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
     if (existing == null) {
       return;
     }
-    await ref.read(taskRepositoryProvider).delete(existing.id);
-    await ref.read(reminderCoordinatorProvider).rescheduleAll();
+    try {
+      await ref.read(taskRepositoryProvider).delete(existing.id);
+      await ref.read(reminderCoordinatorProvider).rescheduleAll();
+    } on Object {
+      if (mounted) {
+        showStatusMessage(
+          context,
+          'Não foi possível excluir a tarefa. Tente novamente.',
+        );
+      }
+      return;
+    }
     if (mounted) {
       Navigator.of(context).pop();
     }
@@ -158,6 +178,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
             const SizedBox(height: FocoSpacing.md),
             DropdownButtonFormField<String?>(
               initialValue: _disciplineId,
+              isExpanded: true,
               decoration: const InputDecoration(
                 labelText: 'Disciplina',
                 border: OutlineInputBorder(),

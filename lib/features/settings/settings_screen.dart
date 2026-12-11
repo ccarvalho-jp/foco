@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/motion.dart';
 import '../../app/providers.dart';
 import '../../app/theme/tokens.dart';
 import '../../core/clock.dart';
@@ -16,9 +17,14 @@ class SettingsScreen extends ConsumerWidget {
       body: ref
           .watch(settingsProvider)
           .when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (Object error, StackTrace stack) => const Center(
-              child: Text('Não foi possível carregar os ajustes.'),
+            loading: () => const Center(
+              child: CircularProgressIndicator(semanticsLabel: 'Carregando'),
+            ),
+            error: (Object error, StackTrace stack) => Center(
+              child: Semantics(
+                liveRegion: true,
+                child: const Text('Não foi possível carregar os ajustes.'),
+              ),
             ),
             data: (AppSettings settings) => _SettingsForm(settings: settings),
           ),
@@ -113,32 +119,39 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
       await ref.read(settingsRepositoryProvider).update(updated, now);
       await ref.read(reminderCoordinatorProvider).rescheduleAll();
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Ajustes salvos.')));
+        showStatusMessage(context, 'Ajustes salvos.');
       }
     } on FormatException catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
+      showStatusMessage(context, error.message);
+    } on Object {
+      if (!mounted) return;
+      showStatusMessage(
         context,
-      ).showSnackBar(SnackBar(content: Text(error.message)));
+        'Não foi possível salvar os ajustes. Tente novamente.',
+      );
     }
   }
 
   Future<void> _enableNotifications() async {
-    final bool enabled = await ref
-        .read(reminderCoordinatorProvider)
-        .enableNotifications();
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          enabled
-              ? 'Lembretes ativados.'
-              : 'Permissão de notificação não concedida.',
-        ),
-      ),
-    );
+    try {
+      final bool enabled = await ref
+          .read(reminderCoordinatorProvider)
+          .enableNotifications();
+      if (!mounted) return;
+      showStatusMessage(
+        context,
+        enabled
+            ? 'Lembretes ativados.'
+            : 'Permissão de notificação não concedida.',
+      );
+    } on Object {
+      if (!mounted) return;
+      showStatusMessage(
+        context,
+        'Não foi possível ativar os lembretes. Tente novamente.',
+      );
+    }
   }
 
   @override

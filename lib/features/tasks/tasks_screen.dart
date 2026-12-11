@@ -25,11 +25,16 @@ class TasksScreen extends ConsumerWidget {
           const RemindersBanner(),
           Expanded(
             child: tasks.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (Object error, StackTrace stack) => const EmptyState(
-                icon: Icons.error_outline,
-                title: 'Não foi possível carregar',
-                message: 'Tente novamente em instantes.',
+              loading: () => const Center(
+                child: CircularProgressIndicator(semanticsLabel: 'Carregando'),
+              ),
+              error: (Object error, StackTrace stack) => Semantics(
+                liveRegion: true,
+                child: const EmptyState(
+                  icon: Icons.error_outline,
+                  title: 'Não foi possível carregar',
+                  message: 'Tente novamente em instantes.',
+                ),
               ),
               data: (List<Task> list) {
                 if (list.isEmpty) {
@@ -61,6 +66,7 @@ class TasksScreen extends ConsumerWidget {
         onPressed: () => showTaskForm(context),
         icon: const Icon(Icons.add),
         label: const Text('Tarefa'),
+        tooltip: 'Adicionar tarefa',
       ),
     );
   }

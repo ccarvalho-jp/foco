@@ -47,60 +47,78 @@ class TaskTile extends ConsumerWidget {
     }
     meta.add(statusLabel);
 
-    return Semantics(
-      button: true,
-      label: '$disciplineLabel, ${task.title}, ${meta.join(', ')}',
-      child: InkWell(
-        onTap: () => showTaskForm(context, existing: task),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: FocoSpacing.lg,
-            vertical: FocoSpacing.sm,
-          ),
-          child: Row(
-            children: <Widget>[
-              DisciplineStripe(color: stripeColor, height: 48),
-              const SizedBox(width: FocoSpacing.md),
-              Semantics(
-                label: 'Concluir ${task.title}',
-                child: Checkbox(
-                  value: task.isDone,
-                  onChanged: (_) => _toggle(ref, now),
+    final String fullLabel =
+        '$disciplineLabel, ${task.title}, ${meta.join(', ')}';
+
+    return InkWell(
+      // The row keeps a visual ripple, but semantics are declared explicitly
+      // below so TalkBack reads one actionable node per control.
+      excludeFromSemantics: true,
+      onTap: () => showTaskForm(context, existing: task),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: FocoSpacing.lg,
+          vertical: FocoSpacing.sm,
+        ),
+        child: Row(
+          children: <Widget>[
+            DisciplineStripe(color: stripeColor, height: 48),
+            const SizedBox(width: FocoSpacing.md),
+            Semantics(
+              container: true,
+              label: 'Concluir ${task.title}',
+              checked: task.isDone,
+              onTap: () => _toggle(ref, now),
+              excludeSemantics: true,
+              child: Checkbox(
+                value: task.isDone,
+                onChanged: (_) => _toggle(ref, now),
+              ),
+            ),
+            Expanded(
+              child: Semantics(
+                container: true,
+                button: true,
+                label: fullLabel,
+                onTap: () => showTaskForm(context, existing: task),
+                excludeSemantics: true,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: FocoSpacing.xs),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        task.title,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.w500,
+                          decoration: task.isDone
+                              ? TextDecoration.lineThrough
+                              : null,
+                          color: task.isDone
+                              ? theme.colorScheme.onSurfaceVariant
+                              : null,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        meta.join(' • '),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text(
-                      task.title,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w500,
-                        decoration: task.isDone
-                            ? TextDecoration.lineThrough
-                            : null,
-                        color: task.isDone
-                            ? theme.colorScheme.onSurfaceVariant
-                            : null,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      meta.join(' • '),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
+            ),
+            if (overdue) ...<Widget>[
+              const SizedBox(width: FocoSpacing.sm),
+              const ExcludeSemantics(
+                child: StatusBadge(label: 'Atrasada', tone: BadgeTone.danger),
               ),
-              if (overdue) ...<Widget>[
-                const SizedBox(width: FocoSpacing.sm),
-                const StatusBadge(label: 'Atrasada', tone: BadgeTone.danger),
-              ],
             ],
-          ),
+          ],
         ),
       ),
     );

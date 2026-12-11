@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/motion.dart';
 import '../../app/providers.dart';
 import '../../app/theme/tokens.dart';
 import '../../core/clock.dart';
@@ -43,9 +44,14 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
 
     return Scaffold(
       body: statsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (Object error, StackTrace stack) => const Center(
-          child: Text('Não foi possível carregar seu progresso.'),
+        loading: () => const Center(
+          child: CircularProgressIndicator(semanticsLabel: 'Carregando'),
+        ),
+        error: (Object error, StackTrace stack) => Center(
+          child: Semantics(
+            liveRegion: true,
+            child: const Text('Não foi possível carregar seu progresso.'),
+          ),
         ),
         data: (WeeklyStats stats) => ListView(
           padding: const EdgeInsets.all(FocoSpacing.lg),
@@ -124,9 +130,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             now,
           );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Meta semanal alcançada. Parabéns!')),
-        );
+        showStatusMessage(context, 'Meta semanal alcançada. Parabéns!');
       }
     } finally {
       _celebrating = false;
@@ -159,7 +163,12 @@ class _GoalCard extends StatelessWidget {
             const SizedBox(height: FocoSpacing.sm),
             Text(label),
             const SizedBox(height: FocoSpacing.md),
-            LinearProgressIndicator(value: goal == null ? null : progress),
+            if (goal != null)
+              LinearProgressIndicator(
+                value: progress,
+                semanticsLabel: 'Progresso da meta semanal',
+                semanticsValue: '${(progress * 100).round()}%',
+              ),
             if (goal != null && stats.totalMinutes >= goal) ...<Widget>[
               const SizedBox(height: FocoSpacing.sm),
               const Text('Meta atingida nesta semana.'),
@@ -184,23 +193,25 @@ class _MetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(FocoSpacing.md),
-        child: Row(
-          children: <Widget>[
-            Icon(icon, semanticLabel: title),
-            const SizedBox(width: FocoSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(title, style: Theme.of(context).textTheme.bodySmall),
-                  Text(value, style: Theme.of(context).textTheme.titleLarge),
-                ],
+    return MergeSemantics(
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(FocoSpacing.md),
+          child: Row(
+            children: <Widget>[
+              Icon(icon),
+              const SizedBox(width: FocoSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(title, style: Theme.of(context).textTheme.bodySmall),
+                    Text(value, style: Theme.of(context).textTheme.titleLarge),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

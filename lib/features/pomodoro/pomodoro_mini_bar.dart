@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
+import '../../app/theme/tokens.dart';
 import '../../core/clock.dart';
 import '../../domain/models/enums.dart';
 import '../../domain/models/pomodoro_session.dart';
@@ -51,27 +52,39 @@ class _PomodoroMiniBarState extends ConsumerState<PomodoroMiniBar> {
         ? 'Foco'
         : 'Pausa';
 
-    return Material(
-      color: Theme.of(context).colorScheme.secondaryContainer,
-      child: InkWell(
-        onTap: () => context.go('/estudar'),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            child: Row(
-              children: <Widget>[
-                Icon(
-                  session.status == PomodoroStatus.paused
-                      ? Icons.pause_circle_outline
-                      : Icons.timer_outlined,
-                ),
-                const SizedBox(width: 12),
-                Expanded(child: Text('$phase em andamento')),
-                Semantics(
-                  label:
-                      '$phase, ${session.status == PomodoroStatus.paused ? 'pausado' : 'em andamento'}, $time restantes',
-                  child: Text(
+    final String status = session.status == PomodoroStatus.paused
+        ? 'pausado'
+        : 'em andamento';
+
+    return Semantics(
+      container: true,
+      button: true,
+      label: '$phase, $status, $time restantes. Abrir o Pomodoro.',
+      onTap: () => context.go('/estudar'),
+      excludeSemantics: true,
+      child: Material(
+        color: Theme.of(context).colorScheme.secondaryContainer,
+        child: InkWell(
+          excludeFromSemantics: true,
+          onTap: () => context.go('/estudar'),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: FocoSpacing.lg,
+                vertical: 14,
+              ),
+              child: Row(
+                children: <Widget>[
+                  Icon(
+                    session.status == PomodoroStatus.paused
+                        ? Icons.pause_circle_outline
+                        : Icons.timer_outlined,
+                  ),
+                  const SizedBox(width: FocoSpacing.md),
+                  Expanded(child: Text('$phase em andamento')),
+                  const SizedBox(width: FocoSpacing.sm),
+                  Text(
                     time,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontFeatures: const <FontFeature>[
@@ -79,10 +92,10 @@ class _PomodoroMiniBarState extends ConsumerState<PomodoroMiniBar> {
                       ],
                     ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                const Icon(Icons.chevron_right),
-              ],
+                  const SizedBox(width: FocoSpacing.sm),
+                  const Icon(Icons.chevron_right),
+                ],
+              ),
             ),
           ),
         ),

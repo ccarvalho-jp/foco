@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/motion.dart';
 import '../../app/providers.dart';
 import '../../app/theme/tokens.dart';
 import '../../domain/models/app_settings.dart';
@@ -54,11 +55,7 @@ class RemindersBanner extends ConsumerWidget {
         .read(reminderCoordinatorProvider)
         .enableNotifications();
     if (!enabled && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Permissão de notificação não concedida.'),
-        ),
-      );
+      showStatusMessage(context, 'Permissão de notificação não concedida.');
     }
   }
 }

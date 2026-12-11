@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/motion.dart';
 import '../../app/providers.dart';
 import '../../app/theme/tokens.dart';
 import '../../core/clock.dart';
@@ -52,8 +53,55 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     _completing = true;
     try {
       await ref.read(pomodoroControllerProvider).completePhase();
+    } on Object {
+      if (mounted) {
+        showStatusMessage(
+          context,
+          'Não foi possível concluir a fase. Tente novamente.',
+        );
+      }
     } finally {
       _completing = false;
+    }
+  }
+
+  Future<void> _start() => _guard(
+    () =>
+        ref.read(pomodoroControllerProvider).start(disciplineId: _disciplineId),
+  );
+
+  Future<void> _pause() =>
+      _guard(() => ref.read(pomodoroControllerProvider).pause());
+
+  Future<void> _resume() =>
+      _guard(() => ref.read(pomodoroControllerProvider).resume());
+
+  Future<void> _cancel() async {
+    try {
+      await ref.read(pomodoroControllerProvider).cancel();
+      if (mounted) {
+        showStatusMessage(context, 'Foco encerrado sem registrar minutos.');
+      }
+    } on Object {
+      if (mounted) {
+        showStatusMessage(
+          context,
+          'Não foi possível encerrar o foco. Tente novamente.',
+        );
+      }
+    }
+  }
+
+  Future<void> _guard(Future<void> Function() action) async {
+    try {
+      await action();
+    } on Object {
+      if (mounted) {
+        showStatusMessage(
+          context,
+          'Não foi possível atualizar o foco. Tente novamente.',
+        );
+      }
     }
   }
 
@@ -87,8 +135,10 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                 ),
                 const SizedBox(height: FocoSpacing.xl),
                 Semantics(
+                  container: true,
                   label: 'Tempo restante',
                   value: _formatDuration(remaining),
+                  excludeSemantics: true,
                   child: SizedBox(
                     width: 240,
                     height: 240,
@@ -99,7 +149,6 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                           child: CircularProgressIndicator(
                             value: progress.clamp(0, 1),
                             strokeWidth: 10,
-                            semanticsLabel: 'Progresso da fase',
                           ),
                         ),
                         Text(
@@ -119,6 +168,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                 if (session == null) ...<Widget>[
                   DropdownButtonFormField<String?>(
                     initialValue: _disciplineId,
+                    isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'Disciplina (opcional)',
                       border: OutlineInputBorder(),
@@ -140,9 +190,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                   ),
                   const SizedBox(height: FocoSpacing.lg),
                   FilledButton.icon(
-                    onPressed: () => ref
-                        .read(pomodoroControllerProvider)
-                        .start(disciplineId: _disciplineId),
+                    onPressed: _start,
                     icon: const Icon(Icons.play_arrow),
                     label: const Text('Iniciar foco'),
                   ),
@@ -157,8 +205,8 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                   const SizedBox(height: FocoSpacing.lg),
                   FilledButton.icon(
                     onPressed: session.status == PomodoroStatus.running
-                        ? ref.read(pomodoroControllerProvider).pause
-                        : ref.read(pomodoroControllerProvider).resume,
+                        ? _pause
+                        : _resume,
                     icon: Icon(
                       session.status == PomodoroStatus.running
                           ? Icons.pause
@@ -171,7 +219,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                     ),
                   ),
                   TextButton.icon(
-                    onPressed: ref.read(pomodoroControllerProvider).cancel,
+                    onPressed: _cancel,
                     icon: const Icon(Icons.stop),
                     label: const Text('Encerrar sem registrar foco'),
                   ),

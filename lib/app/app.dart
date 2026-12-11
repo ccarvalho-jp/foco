@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'motion.dart';
 import 'providers.dart';
 import 'router.dart';
 import 'theme/theme.dart';
@@ -58,6 +59,14 @@ class _FocoAppState extends ConsumerState<FocoApp> {
       supportedLocales: const <Locale>[Locale('pt', 'BR')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: router,
+      // T24: honour the system "remove animations" switch for the whole app.
+      builder: (BuildContext context, Widget? child) => Theme(
+        data: withReducedMotion(
+          Theme.of(context),
+          reduceMotion: reduceMotionOf(context),
+        ),
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
   }
 }
