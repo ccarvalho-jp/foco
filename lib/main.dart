@@ -5,9 +5,11 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'app/app.dart';
 import 'app/providers.dart';
+import 'core/clock.dart';
 import 'core/time/tz.dart';
 import 'data/notifications/notification_service.dart';
 import 'data/pomodoro/foreground_service.dart';
+import 'dev/seeder.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,14 +20,21 @@ Future<void> main() async {
   await notifications.init();
   PomodoroForegroundService.initialize();
 
+  final ProviderContainer container = ProviderContainer(
+    overrides: <Override>[
+      tzLocationProvider.overrideWithValue(location),
+      notificationServiceProvider.overrideWithValue(notifications),
+    ],
+  );
+  // Debug-only demo data; a release build never inserts anything (T23).
+  await seedIfEnabled(
+    container.read(databaseProvider),
+    now: const AppClock().now(),
+    location: location,
+  );
+
   runApp(
-    ProviderScope(
-      overrides: <Override>[
-        tzLocationProvider.overrideWithValue(location),
-        notificationServiceProvider.overrideWithValue(notifications),
-      ],
-      child: const FocoApp(),
-    ),
+    UncontrolledProviderScope(container: container, child: const FocoApp()),
   );
 }
 
