@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/clock.dart';
+import '../core/time/local_date.dart';
 import '../core/time/tz.dart';
+import '../core/time/week_window.dart';
 import '../data/db/database.dart';
 import '../data/db/open_database.dart';
 import '../data/notifications/notification_scheduler.dart';
@@ -18,8 +20,11 @@ import '../data/repositories/task_repository.dart';
 import '../domain/models/app_settings.dart';
 import '../domain/models/discipline.dart';
 import '../domain/models/pomodoro_session.dart';
+import '../domain/models/study_session.dart';
 import '../domain/models/task.dart';
+import '../domain/models/weekly_stats.dart';
 import '../domain/services/task_ordering.dart';
+import '../domain/services/weekly_stats_service.dart';
 
 /// On-device database. Tests override this with an in-memory instance.
 final Provider<AppDatabase> databaseProvider = Provider<AppDatabase>((Ref ref) {
@@ -85,6 +90,42 @@ final StreamProvider<PomodoroSession?> activePomodoroProvider =
     StreamProvider<PomodoroSession?>(
       (Ref ref) => ref.watch(pomodoroRepositoryProvider).watchActive(),
     );
+
+final StreamProvider<List<StudySession>> allStudySessionsProvider =
+    StreamProvider<List<StudySession>>(
+      (Ref ref) => ref.watch(studySessionRepositoryProvider).watchAll(),
+    );
+
+/// Current-week aggregates, recomputed on data changes and local week rollover.
+final FutureProvider<WeeklyStats> weeklyStatsProvider =
+    FutureProvider<WeeklyStats>((Ref ref) async {
+      ref.watch(minuteTickProvider);
+      final DateTime now = ref.watch(clockProvider).now();
+      final window = WeekWindow.of(now, ref.watch(tzLocationProvider));
+      final List<StudySession> sessions = await ref.watch(
+        allStudySessionsProvider.future,
+      );
+      final List<Task> tasks = await ref.watch(tasksProvider.future);
+      final AppSettings settings = await ref.watch(settingsProvider.future);
+      final List<StudySession> inWindow = sessions
+          .where((StudySession session) => window.contains(session.endedAt))
+          .toList();
+      final int completedTasks = tasks.where((Task task) {
+        final DateTime? completedAt = task.completedAt;
+        return task.isDone &&
+            completedAt != null &&
+            window.contains(completedAt);
+      }).length;
+      return WeeklyStatsService.compute(
+        sessionsInWindow: inWindow,
+        completedTasks: completedTasks,
+        allSessionLocalDates: sessions
+            .map((StudySession session) => session.localDate)
+            .toSet(),
+        today: LocalDate.from(now, ref.watch(tzLocationProvider)),
+        goalMinutes: settings.weeklyGoalMinutes,
+      );
+    });
 
 final Provider<NotificationService> notificationServiceProvider =
     Provider<NotificationService>((Ref ref) => NotificationService());

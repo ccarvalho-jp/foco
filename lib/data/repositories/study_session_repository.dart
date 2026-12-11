@@ -39,6 +39,11 @@ class StudySessionRepository {
     );
   }
 
+  Stream<List<StudySession>> watchAll() => _db
+      .select(_db.studySessions)
+      .watch()
+      .map((rows) => rows.map(toStudySession).toList());
+
   Future<List<StudySession>> inWindow(DateTime start, DateTime end) async {
     final query = _db.select(_db.studySessions)
       ..where(
