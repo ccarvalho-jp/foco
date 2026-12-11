@@ -19,7 +19,9 @@ class LocalDate implements Comparable<LocalDate> {
   factory LocalDate.parse(String iso) {
     final int firstDash = iso.indexOf('-');
     final int lastDash = iso.lastIndexOf('-');
-    if (firstDash <= 0 || lastDash <= firstDash + 1 || lastDash == iso.length - 1) {
+    if (firstDash <= 0 ||
+        lastDash <= firstDash + 1 ||
+        lastDash == iso.length - 1) {
       throw FormatException('Invalid LocalDate: $iso', iso);
     }
     return LocalDate(

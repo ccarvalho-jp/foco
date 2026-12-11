@@ -27,12 +27,15 @@ class _DisciplineForm extends ConsumerStatefulWidget {
 }
 
 class _DisciplineFormState extends ConsumerState<_DisciplineForm> {
-  late final TextEditingController _name =
-      TextEditingController(text: widget.existing?.name ?? '');
-  late final TextEditingController _teacher =
-      TextEditingController(text: widget.existing?.teacher ?? '');
+  late final TextEditingController _name = TextEditingController(
+    text: widget.existing?.name ?? '',
+  );
+  late final TextEditingController _teacher = TextEditingController(
+    text: widget.existing?.teacher ?? '',
+  );
   late int _colorValue =
-      widget.existing?.colorValue ?? FocoColors.disciplinePalette.first.toARGB32();
+      widget.existing?.colorValue ??
+      FocoColors.disciplinePalette.first.toARGB32();
 
   @override
   void dispose() {
@@ -44,16 +47,17 @@ class _DisciplineFormState extends ConsumerState<_DisciplineForm> {
   Future<void> _save() async {
     final String name = _name.text.trim();
     if (name.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Dê um nome à disciplina.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Dê um nome à disciplina.')));
       return;
     }
     final DateTime now = ref.read(clockProvider).now();
     final String? teacher = _teacher.text.trim().isEmpty
         ? null
         : _teacher.text.trim();
-    final Discipline discipline = widget.existing?.copyWith(
+    final Discipline discipline =
+        widget.existing?.copyWith(
           name: name,
           colorValue: _colorValue,
           teacher: () => teacher,

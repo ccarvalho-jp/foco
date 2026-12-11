@@ -33,12 +33,7 @@ class WeekWindow {
     final DateTime nextMonday = monday.add(const Duration(days: 7));
 
     return WeekWindow(
-      tz.TZDateTime(
-        location,
-        monday.year,
-        monday.month,
-        monday.day,
-      ),
+      tz.TZDateTime(location, monday.year, monday.month, monday.day),
       tz.TZDateTime(
         location,
         nextMonday.year,

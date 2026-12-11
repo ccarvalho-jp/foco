@@ -13,8 +13,9 @@ class DisciplinesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final AsyncValue<List<Discipline>> disciplines =
-        ref.watch(disciplinesProvider);
+    final AsyncValue<List<Discipline>> disciplines = ref.watch(
+      disciplinesProvider,
+    );
 
     return Scaffold(
       body: disciplines.when(
@@ -29,7 +30,8 @@ class DisciplinesScreen extends ConsumerWidget {
             return const EmptyState(
               icon: Icons.menu_book_outlined,
               title: 'Suas disciplinas',
-              message: 'Toque em + para adicionar a primeira. Cada disciplina '
+              message:
+                  'Toque em + para adicionar a primeira. Cada disciplina '
                   'ganha uma cor que acompanha tarefas e estatísticas.',
             );
           }
@@ -58,15 +60,15 @@ class DisciplinesScreen extends ConsumerWidget {
                   },
                   itemBuilder: (BuildContext context) =>
                       const <PopupMenuEntry<String>>[
-                    PopupMenuItem<String>(
-                      value: 'edit',
-                      child: Text('Editar'),
-                    ),
-                    PopupMenuItem<String>(
-                      value: 'delete',
-                      child: Text('Excluir'),
-                    ),
-                  ],
+                        PopupMenuItem<String>(
+                          value: 'edit',
+                          child: Text('Editar'),
+                        ),
+                        PopupMenuItem<String>(
+                          value: 'delete',
+                          child: Text('Excluir'),
+                        ),
+                      ],
                 ),
               );
             },
@@ -98,7 +100,7 @@ class DisciplinesScreen extends ConsumerWidget {
     final String message = pending == 0
         ? 'A disciplina será removida.'
         : '$pending tarefa(s) pendente(s) vão para "Sem disciplina". O '
-            'histórico de estudo é mantido.';
+              'histórico de estudo é mantido.';
 
     final bool? confirmed = await showDialog<bool>(
       context: context,

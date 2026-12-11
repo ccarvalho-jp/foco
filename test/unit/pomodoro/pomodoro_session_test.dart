@@ -27,8 +27,9 @@ void main() {
       lastResumedAt: start,
     );
     // 10 minutes later.
-    final Duration remaining =
-        s.remaining(start.add(const Duration(minutes: 10)));
+    final Duration remaining = s.remaining(
+      start.add(const Duration(minutes: 10)),
+    );
     expect(remaining, const Duration(minutes: 10)); // 25 - 5 - 10
   });
 

@@ -11,7 +11,8 @@ class ProgressScreen extends StatelessWidget {
     return const EmptyState(
       icon: Icons.insights_outlined,
       title: 'Progresso da semana',
-      message: 'Minutos por disciplina, tarefas concluídas e a sequência de '
+      message:
+          'Minutos por disciplina, tarefas concluídas e a sequência de '
           'dias estudando.',
     );
   }

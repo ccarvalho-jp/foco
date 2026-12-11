@@ -22,21 +22,22 @@ abstract final class WeeklyStatsService {
       );
     }
 
-    final List<DisciplineMinutes> minutes = byDiscipline.entries
-        .map(
-          (MapEntry<String?, int> entry) => DisciplineMinutes(
-            disciplineId: entry.key,
-            minutes: entry.value,
-          ),
-        )
-        .toList()
-      ..sort((DisciplineMinutes a, DisciplineMinutes b) {
-        final int byMinutes = b.minutes.compareTo(a.minutes);
-        if (byMinutes != 0) {
-          return byMinutes;
-        }
-        return (a.disciplineId ?? '').compareTo(b.disciplineId ?? '');
-      });
+    final List<DisciplineMinutes> minutes =
+        byDiscipline.entries
+            .map(
+              (MapEntry<String?, int> entry) => DisciplineMinutes(
+                disciplineId: entry.key,
+                minutes: entry.value,
+              ),
+            )
+            .toList()
+          ..sort((DisciplineMinutes a, DisciplineMinutes b) {
+            final int byMinutes = b.minutes.compareTo(a.minutes);
+            if (byMinutes != 0) {
+              return byMinutes;
+            }
+            return (a.disciplineId ?? '').compareTo(b.disciplineId ?? '');
+          });
 
     return WeeklyStats(
       minutesByDiscipline: minutes,

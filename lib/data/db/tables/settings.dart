@@ -8,7 +8,8 @@ class Settings extends Table {
   IntColumn get weeklyGoalMinutes => integer().nullable()();
   IntColumn get focusMinutes => integer().withDefault(const Constant(25))();
   IntColumn get breakMinutes => integer().withDefault(const Constant(5))();
-  BoolColumn get remindDayBefore => boolean().withDefault(const Constant(true))();
+  BoolColumn get remindDayBefore =>
+      boolean().withDefault(const Constant(true))();
   BoolColumn get remindHourBefore =>
       boolean().withDefault(const Constant(true))();
   IntColumn get dayBeforeOffsetMinutes =>

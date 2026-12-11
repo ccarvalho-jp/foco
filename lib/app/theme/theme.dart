@@ -45,11 +45,7 @@ const TextTheme _baseTextTheme = TextTheme(
     height: 1.3,
     fontFeatures: _tabularFigures,
   ),
-  bodySmall: TextStyle(
-    fontSize: 12,
-    fontWeight: FontWeight.w400,
-    height: 1.35,
-  ),
+  bodySmall: TextStyle(fontSize: 12, fontWeight: FontWeight.w400, height: 1.35),
 );
 
 const ColorScheme _lightScheme = ColorScheme.light(
@@ -104,8 +100,9 @@ const ColorScheme _darkScheme = ColorScheme.dark(
 
 /// Tema M3 do Foco para o [brightness] dado.
 ThemeData buildFocoTheme(Brightness brightness) {
-  final ColorScheme scheme =
-      brightness == Brightness.light ? _lightScheme : _darkScheme;
+  final ColorScheme scheme = brightness == Brightness.light
+      ? _lightScheme
+      : _darkScheme;
   final TextTheme textTheme = _baseTextTheme.apply(
     bodyColor: scheme.onSurface,
     displayColor: scheme.onSurface,

@@ -36,53 +36,63 @@ void main() {
   tearDown(() async => db.close());
 
   test('countPendingTasks ignores completed tasks', () async {
-    await disciplines.upsert(Discipline(
-      id: 'd1',
-      name: 'Cálculo',
-      colorValue: 1,
-      createdAt: now,
-      updatedAt: now,
-    ));
-    await tasks.upsert(Task(
-      id: 't1',
-      disciplineId: 'd1',
-      title: 'Lista 1',
-      priority: Priority.medium,
-      status: TaskStatus.pending,
-      createdAt: now,
-      updatedAt: now,
-    ));
-    await tasks.upsert(Task(
-      id: 't2',
-      disciplineId: 'd1',
-      title: 'Prova',
-      priority: Priority.high,
-      status: TaskStatus.done,
-      completedAt: now,
-      createdAt: now,
-      updatedAt: now,
-    ));
+    await disciplines.upsert(
+      Discipline(
+        id: 'd1',
+        name: 'Cálculo',
+        colorValue: 1,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await tasks.upsert(
+      Task(
+        id: 't1',
+        disciplineId: 'd1',
+        title: 'Lista 1',
+        priority: Priority.medium,
+        status: TaskStatus.pending,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await tasks.upsert(
+      Task(
+        id: 't2',
+        disciplineId: 'd1',
+        title: 'Prova',
+        priority: Priority.high,
+        status: TaskStatus.done,
+        completedAt: now,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
 
     expect(await disciplines.countPendingTasks('d1'), 1);
   });
 
   test('deleting a discipline moves its tasks to "Sem disciplina"', () async {
-    await disciplines.upsert(Discipline(
-      id: 'd1',
-      name: 'Física',
-      colorValue: 2,
-      createdAt: now,
-      updatedAt: now,
-    ));
-    await tasks.upsert(Task(
-      id: 't1',
-      disciplineId: 'd1',
-      title: 'Relatório',
-      priority: Priority.low,
-      status: TaskStatus.pending,
-      createdAt: now,
-      updatedAt: now,
-    ));
+    await disciplines.upsert(
+      Discipline(
+        id: 'd1',
+        name: 'Física',
+        colorValue: 2,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await tasks.upsert(
+      Task(
+        id: 't1',
+        disciplineId: 'd1',
+        title: 'Relatório',
+        priority: Priority.low,
+        status: TaskStatus.pending,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
 
     await disciplines.delete('d1');
 
@@ -92,24 +102,28 @@ void main() {
   });
 
   test('study sessions are grouped by local date and window', () async {
-    await sessions.insert(StudySession(
-      id: 's1',
-      disciplineId: null,
-      startedAt: now,
-      endedAt: now.add(const Duration(minutes: 25)),
-      minutes: 25,
-      localDate: '2026-12-10',
-      createdAt: now,
-    ));
-    await sessions.insert(StudySession(
-      id: 's2',
-      disciplineId: null,
-      startedAt: now.subtract(const Duration(days: 1)),
-      endedAt: now.subtract(const Duration(days: 1)),
-      minutes: 25,
-      localDate: '2026-12-09',
-      createdAt: now,
-    ));
+    await sessions.insert(
+      StudySession(
+        id: 's1',
+        disciplineId: null,
+        startedAt: now,
+        endedAt: now.add(const Duration(minutes: 25)),
+        minutes: 25,
+        localDate: '2026-12-10',
+        createdAt: now,
+      ),
+    );
+    await sessions.insert(
+      StudySession(
+        id: 's2',
+        disciplineId: null,
+        startedAt: now.subtract(const Duration(days: 1)),
+        endedAt: now.subtract(const Duration(days: 1)),
+        minutes: 25,
+        localDate: '2026-12-09',
+        createdAt: now,
+      ),
+    );
 
     final Set<String> dates = await sessions.allLocalDates();
     expect(dates, <String>{'2026-12-10', '2026-12-09'});

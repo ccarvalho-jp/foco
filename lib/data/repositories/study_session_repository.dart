@@ -12,7 +12,9 @@ class StudySessionRepository {
   final AppDatabase _db;
 
   Future<void> insert(StudySession session) {
-    return _db.into(_db.studySessions).insert(
+    return _db
+        .into(_db.studySessions)
+        .insert(
           StudySessionsCompanion.insert(
             id: session.id,
             disciplineId: Value<String?>(session.disciplineId),
@@ -33,9 +35,8 @@ class StudySessionRepository {
             t.endedAt.isSmallerThanValue(end),
       );
     return query.watch().map(
-          (List<StudySessionRow> rows) =>
-              rows.map(toStudySession).toList(),
-        );
+      (List<StudySessionRow> rows) => rows.map(toStudySession).toList(),
+    );
   }
 
   Future<List<StudySession>> inWindow(DateTime start, DateTime end) async {

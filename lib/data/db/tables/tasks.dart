@@ -10,9 +10,11 @@ import 'disciplines.dart';
 @TableIndex(name: 'tasks_due_at', columns: {#dueAt})
 class Tasks extends Table {
   TextColumn get id => text()();
-  TextColumn get disciplineId => text()
-      .nullable()
-      .references(Disciplines, #id, onDelete: KeyAction.setNull)();
+  TextColumn get disciplineId => text().nullable().references(
+    Disciplines,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
   TextColumn get title => text().withLength(min: 1, max: 120)();
   DateTimeColumn get dueAt => dateTime().nullable()();
   TextColumn get priority => text().map(const PriorityConverter())();

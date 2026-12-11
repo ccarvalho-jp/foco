@@ -10,9 +10,11 @@ import 'disciplines.dart';
 @TableIndex(name: 'study_sessions_local_date', columns: {#localDate})
 class StudySessions extends Table {
   TextColumn get id => text()();
-  TextColumn get disciplineId => text()
-      .nullable()
-      .references(Disciplines, #id, onDelete: KeyAction.setNull)();
+  TextColumn get disciplineId => text().nullable().references(
+    Disciplines,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
   DateTimeColumn get startedAt => dateTime()();
   DateTimeColumn get endedAt => dateTime()();
   IntColumn get minutes => integer()();

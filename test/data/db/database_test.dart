@@ -24,51 +24,61 @@ void main() {
     expect(db.schemaVersion, 1);
   });
 
-  test('deleting a discipline sets task/session discipline_id to NULL',
-      () async {
-    await db.into(db.disciplines).insert(
-          DisciplinesCompanion.insert(
-            id: 'd1',
-            name: 'Cálculo',
-            color: 0xFFB4451E,
-            createdAt: now,
-            updatedAt: now,
-          ),
-        );
-    await db.into(db.tasks).insert(
-          TasksCompanion.insert(
-            id: 't1',
-            disciplineId: const Value<String>('d1'),
-            title: 'Lista 1',
-            dueAt: Value<DateTime>(now.add(const Duration(days: 1))),
-            priority: Priority.high,
-            status: TaskStatus.pending,
-            createdAt: now,
-            updatedAt: now,
-          ),
-        );
-    await db.into(db.studySessions).insert(
-          StudySessionsCompanion.insert(
-            id: 's1',
-            disciplineId: const Value<String>('d1'),
-            startedAt: now,
-            endedAt: now.add(const Duration(minutes: 25)),
-            minutes: 25,
-            localDate: '2026-12-10',
-            createdAt: now,
-          ),
-        );
+  test(
+    'deleting a discipline sets task/session discipline_id to NULL',
+    () async {
+      await db
+          .into(db.disciplines)
+          .insert(
+            DisciplinesCompanion.insert(
+              id: 'd1',
+              name: 'Cálculo',
+              color: 0xFFB4451E,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+      await db
+          .into(db.tasks)
+          .insert(
+            TasksCompanion.insert(
+              id: 't1',
+              disciplineId: const Value<String>('d1'),
+              title: 'Lista 1',
+              dueAt: Value<DateTime>(now.add(const Duration(days: 1))),
+              priority: Priority.high,
+              status: TaskStatus.pending,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+      await db
+          .into(db.studySessions)
+          .insert(
+            StudySessionsCompanion.insert(
+              id: 's1',
+              disciplineId: const Value<String>('d1'),
+              startedAt: now,
+              endedAt: now.add(const Duration(minutes: 25)),
+              minutes: 25,
+              localDate: '2026-12-10',
+              createdAt: now,
+            ),
+          );
 
-    await (db.delete(db.disciplines)..where((t) => t.id.equals('d1'))).go();
+      await (db.delete(db.disciplines)..where((t) => t.id.equals('d1'))).go();
 
-    final task = await db.select(db.tasks).getSingle();
-    final session = await db.select(db.studySessions).getSingle();
-    expect(task.disciplineId, isNull);
-    expect(session.disciplineId, isNull);
-  });
+      final task = await db.select(db.tasks).getSingle();
+      final session = await db.select(db.studySessions).getSingle();
+      expect(task.disciplineId, isNull);
+      expect(session.disciplineId, isNull);
+    },
+  );
 
   test('a task without dueAt is allowed (dueAt optional)', () async {
-    await db.into(db.tasks).insert(
+    await db
+        .into(db.tasks)
+        .insert(
           TasksCompanion.insert(
             id: 't2',
             title: 'Ler capítulo 3',
@@ -85,13 +95,13 @@ void main() {
 
   test('pomodoro_state allows at most one row', () async {
     PomodoroStatesCompanion row(int id) => PomodoroStatesCompanion.insert(
-          id: Value<int>(id),
-          phase: PomodoroPhase.focus,
-          status: PomodoroStatus.running,
-          plannedMinutes: 25,
-          phaseStartedAt: now,
-          updatedAt: now,
-        );
+      id: Value<int>(id),
+      phase: PomodoroPhase.focus,
+      status: PomodoroStatus.running,
+      plannedMinutes: 25,
+      phaseStartedAt: now,
+      updatedAt: now,
+    );
 
     await db.into(db.pomodoroStates).insert(row(1));
 
@@ -128,7 +138,9 @@ void main() {
     final File file = File('${dir.path}/foco.sqlite');
 
     final AppDatabase first = createTestDatabaseOn(NativeDatabase(file));
-    await first.into(first.disciplines).insert(
+    await first
+        .into(first.disciplines)
+        .insert(
           DisciplinesCompanion.insert(
             id: 'd9',
             name: 'Álgebra',
@@ -141,8 +153,9 @@ void main() {
 
     final AppDatabase second = createTestDatabaseOn(NativeDatabase(file));
     addTearDown(second.close);
-    final List<DisciplineRow> rows =
-        await second.select(second.disciplines).get();
+    final List<DisciplineRow> rows = await second
+        .select(second.disciplines)
+        .get();
     expect(rows.single.name, 'Álgebra');
     expect(second.schemaVersion, 1);
   });

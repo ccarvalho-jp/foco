@@ -16,9 +16,9 @@ class DisciplineRepository {
 
   Stream<List<Discipline>> watchAll() {
     return _db.select(_db.disciplines).watch().map((List<DisciplineRow> rows) {
-      return rows.map(toDiscipline).toList()
-        ..sort((Discipline a, Discipline b) =>
-            compareNormalized(a.name, b.name));
+      return rows.map(toDiscipline).toList()..sort(
+        (Discipline a, Discipline b) => compareNormalized(a.name, b.name),
+      );
     });
   }
 
@@ -29,7 +29,9 @@ class DisciplineRepository {
   }
 
   Future<void> upsert(Discipline discipline) {
-    return _db.into(_db.disciplines).insertOnConflictUpdate(
+    return _db
+        .into(_db.disciplines)
+        .insertOnConflictUpdate(
           DisciplinesCompanion.insert(
             id: discipline.id,
             name: discipline.name,
@@ -58,8 +60,6 @@ class DisciplineRepository {
   /// Deletes the discipline; linked tasks/sessions fall into "Sem disciplina"
   /// through `ON DELETE SET NULL` (RN3.8).
   Future<void> delete(String id) {
-    return (_db.delete(_db.disciplines)
-          ..where((t) => t.id.equals(id)))
-        .go();
+    return (_db.delete(_db.disciplines)..where((t) => t.id.equals(id))).go();
   }
 }

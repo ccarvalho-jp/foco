@@ -26,13 +26,13 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (Migrator m) async {
-          await m.createAll();
-        },
-        beforeOpen: (OpeningDetails details) async {
-          // SQLite disables foreign keys by default. Enable them per
-          // connection so ON DELETE SET NULL fires (RN3.8).
-          await customStatement('PRAGMA foreign_keys = ON');
-        },
-      );
+    onCreate: (Migrator m) async {
+      await m.createAll();
+    },
+    beforeOpen: (OpeningDetails details) async {
+      // SQLite disables foreign keys by default. Enable them per
+      // connection so ON DELETE SET NULL fires (RN3.8).
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
 }

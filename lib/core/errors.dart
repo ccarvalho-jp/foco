@@ -16,17 +16,17 @@ sealed class DomainException implements Exception {
 /// RN3.5 — only one Pomodoro session may be active at a time.
 final class SessionAlreadyActive extends DomainException {
   const SessionAlreadyActive()
-      : super('SESSION_ALREADY_ACTIVE', 'Já existe uma sessão de foco ativa.');
+    : super('SESSION_ALREADY_ACTIVE', 'Já existe uma sessão de foco ativa.');
 }
 
 /// RN3.5 — a session needs a discipline (or an explicit "Sem disciplina").
 final class DisciplineRequired extends DomainException {
   const DisciplineRequired()
-      : super('DISCIPLINE_REQUIRED', 'Escolha uma disciplina para começar.');
+    : super('DISCIPLINE_REQUIRED', 'Escolha uma disciplina para começar.');
 }
 
 /// RN3.8 — deleting a discipline with pending tasks needs confirmation.
 final class ConfirmationRequired extends DomainException {
   const ConfirmationRequired()
-      : super('CONFIRMATION_REQUIRED', 'Confirmação necessária para continuar.');
+    : super('CONFIRMATION_REQUIRED', 'Confirmação necessária para continuar.');
 }

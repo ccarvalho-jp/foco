@@ -13,38 +13,45 @@ import '../support/db.dart';
 void main() {
   final DateTime now = DateTime.utc(2026, 12, 10, 12);
 
-  testWidgets('overdue task shows first with an "Atrasada" badge',
-      (WidgetTester tester) async {
+  testWidgets('overdue task shows first with an "Atrasada" badge', (
+    WidgetTester tester,
+  ) async {
     final AppDatabase db = createTestDatabase();
     addTearDown(db.close);
 
-    await DisciplineRepository(db).upsert(Discipline(
-      id: 'd1',
-      name: 'Cálculo',
-      colorValue: 0xFFB4451E,
-      createdAt: now,
-      updatedAt: now,
-    ));
-    await TaskRepository(db).upsert(Task(
-      id: 'late',
-      disciplineId: 'd1',
-      title: 'Lista atrasada',
-      dueAt: now.subtract(const Duration(days: 1)),
-      priority: Priority.medium,
-      status: TaskStatus.pending,
-      createdAt: now,
-      updatedAt: now,
-    ));
-    await TaskRepository(db).upsert(Task(
-      id: 'future',
-      disciplineId: 'd1',
-      title: 'Leitura futura',
-      dueAt: now.add(const Duration(days: 2)),
-      priority: Priority.low,
-      status: TaskStatus.pending,
-      createdAt: now,
-      updatedAt: now,
-    ));
+    await DisciplineRepository(db).upsert(
+      Discipline(
+        id: 'd1',
+        name: 'Cálculo',
+        colorValue: 0xFFB4451E,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await TaskRepository(db).upsert(
+      Task(
+        id: 'late',
+        disciplineId: 'd1',
+        title: 'Lista atrasada',
+        dueAt: now.subtract(const Duration(days: 1)),
+        priority: Priority.medium,
+        status: TaskStatus.pending,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await TaskRepository(db).upsert(
+      Task(
+        id: 'future',
+        disciplineId: 'd1',
+        title: 'Leitura futura',
+        dueAt: now.add(const Duration(days: 2)),
+        priority: Priority.low,
+        status: TaskStatus.pending,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
 
     await tester.pumpWidget(
       buildTestApp(db: db, home: const TasksScreen(), now: now),
@@ -60,19 +67,22 @@ void main() {
     await disposeTestApp(tester);
   });
 
-  testWidgets('a task without a deadline is never marked overdue',
-      (WidgetTester tester) async {
+  testWidgets('a task without a deadline is never marked overdue', (
+    WidgetTester tester,
+  ) async {
     final AppDatabase db = createTestDatabase();
     addTearDown(db.close);
 
-    await TaskRepository(db).upsert(Task(
-      id: 'nodue',
-      title: 'Ler capítulo',
-      priority: Priority.medium,
-      status: TaskStatus.pending,
-      createdAt: now,
-      updatedAt: now,
-    ));
+    await TaskRepository(db).upsert(
+      Task(
+        id: 'nodue',
+        title: 'Ler capítulo',
+        priority: Priority.medium,
+        status: TaskStatus.pending,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
 
     await tester.pumpWidget(
       buildTestApp(db: db, home: const TasksScreen(), now: now),

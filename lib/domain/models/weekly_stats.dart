@@ -21,8 +21,10 @@ class WeeklyStats {
   final int streakDays;
   final int? goalMinutes;
 
-  int get totalMinutes =>
-      minutesByDiscipline.fold(0, (int sum, DisciplineMinutes m) => sum + m.minutes);
+  int get totalMinutes => minutesByDiscipline.fold(
+    0,
+    (int sum, DisciplineMinutes m) => sum + m.minutes,
+  );
 
   /// 0..1 progress toward the weekly goal, or null when no goal is set.
   double? get goalProgress {

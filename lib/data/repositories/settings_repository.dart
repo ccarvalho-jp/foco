@@ -12,17 +12,17 @@ class SettingsRepository {
   final AppDatabase _db;
 
   Stream<AppSettings> watch() {
-    return (_db.select(_db.settings)
-          ..where((t) => t.id.equals(1)))
-        .watchSingleOrNull()
-        .map((SettingsRow? row) =>
-            row == null ? const AppSettings() : toSettings(row));
+    return (_db.select(
+      _db.settings,
+    )..where((t) => t.id.equals(1))).watchSingleOrNull().map(
+      (SettingsRow? row) => row == null ? const AppSettings() : toSettings(row),
+    );
   }
 
   Future<AppSettings> read(DateTime now) async {
-    final SettingsRow? row = await (_db.select(_db.settings)
-          ..where((t) => t.id.equals(1)))
-        .getSingleOrNull();
+    final SettingsRow? row = await (_db.select(
+      _db.settings,
+    )..where((t) => t.id.equals(1))).getSingleOrNull();
     if (row != null) {
       return toSettings(row);
     }
@@ -34,7 +34,9 @@ class SettingsRepository {
       _write(settings, now);
 
   Future<void> _write(AppSettings settings, DateTime now) {
-    return _db.into(_db.settings).insertOnConflictUpdate(
+    return _db
+        .into(_db.settings)
+        .insertOnConflictUpdate(
           SettingsCompanion.insert(
             id: const Value<int>(1),
             weeklyGoalMinutes: Value<int?>(settings.weeklyGoalMinutes),
@@ -42,13 +44,14 @@ class SettingsRepository {
             breakMinutes: Value<int>(settings.breakMinutes),
             remindDayBefore: Value<bool>(settings.remindDayBefore),
             remindHourBefore: Value<bool>(settings.remindHourBefore),
-            dayBeforeOffsetMinutes:
-                Value<int>(settings.dayBeforeOffsetMinutes),
-            hourBeforeOffsetMinutes:
-                Value<int>(settings.hourBeforeOffsetMinutes),
+            dayBeforeOffsetMinutes: Value<int>(settings.dayBeforeOffsetMinutes),
+            hourBeforeOffsetMinutes: Value<int>(
+              settings.hourBeforeOffsetMinutes,
+            ),
             notificationsEnabled: Value<bool>(settings.notificationsEnabled),
-            lastCelebratedWeekStart:
-                Value<DateTime?>(settings.lastCelebratedWeekStart),
+            lastCelebratedWeekStart: Value<DateTime?>(
+              settings.lastCelebratedWeekStart,
+            ),
             updatedAt: now,
           ),
         );

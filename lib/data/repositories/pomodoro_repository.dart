@@ -12,17 +12,17 @@ class PomodoroRepository {
   final AppDatabase _db;
 
   Stream<PomodoroSession?> watchActive() {
-    return (_db.select(_db.pomodoroStates)
-          ..where((t) => t.id.equals(1)))
-        .watchSingleOrNull()
-        .map((PomodoroStateRow? row) =>
-            row == null ? null : toPomodoroSession(row));
+    return (_db.select(
+      _db.pomodoroStates,
+    )..where((t) => t.id.equals(1))).watchSingleOrNull().map(
+      (PomodoroStateRow? row) => row == null ? null : toPomodoroSession(row),
+    );
   }
 
   Future<PomodoroSession?> current() async {
-    final PomodoroStateRow? row = await (_db.select(_db.pomodoroStates)
-          ..where((t) => t.id.equals(1)))
-        .getSingleOrNull();
+    final PomodoroStateRow? row = await (_db.select(
+      _db.pomodoroStates,
+    )..where((t) => t.id.equals(1))).getSingleOrNull();
     return row == null ? null : toPomodoroSession(row);
   }
 
@@ -36,15 +36,13 @@ class PomodoroRepository {
   }
 
   Future<void> update(PomodoroSession session, DateTime now) {
-    return (_db.update(_db.pomodoroStates)
-          ..where((t) => t.id.equals(1)))
-        .write(_companion(session, now));
+    return (_db.update(
+      _db.pomodoroStates,
+    )..where((t) => t.id.equals(1))).write(_companion(session, now));
   }
 
   Future<void> clear() {
-    return (_db.delete(_db.pomodoroStates)
-          ..where((t) => t.id.equals(1)))
-        .go();
+    return (_db.delete(_db.pomodoroStates)..where((t) => t.id.equals(1))).go();
   }
 
   PomodoroStatesCompanion _companion(PomodoroSession s, DateTime now) {

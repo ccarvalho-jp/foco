@@ -12,8 +12,13 @@ void main() {
   });
 
   /// A local wall-clock instant in Fortaleza (UTC-3) as an absolute [DateTime].
-  DateTime local(int year, int month, int day, [int hour = 0, int minute = 0]) =>
-      DateTime.utc(year, month, day, hour + 3, minute);
+  DateTime local(
+    int year,
+    int month,
+    int day, [
+    int hour = 0,
+    int minute = 0,
+  ]) => DateTime.utc(year, month, day, hour + 3, minute);
 
   test('segunda 00:00 inicia a janela (seg->dom)', () {
     final WeekWindow window = WeekWindow.of(local(2026, 12, 7), fortaleza);
@@ -52,16 +57,12 @@ void main() {
 
     expect(window.contains(local(2026, 12, 7)), isTrue);
     expect(
-      window.contains(
-        local(2026, 12, 14).subtract(const Duration(minutes: 1)),
-      ),
+      window.contains(local(2026, 12, 14).subtract(const Duration(minutes: 1))),
       isTrue,
     );
     expect(window.contains(local(2026, 12, 14)), isFalse);
     expect(
-      window.contains(
-        local(2026, 12, 7).subtract(const Duration(minutes: 1)),
-      ),
+      window.contains(local(2026, 12, 7).subtract(const Duration(minutes: 1))),
       isFalse,
     );
   });

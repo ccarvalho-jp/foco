@@ -36,4 +36,5 @@ AppDatabase createTestDatabaseOn(QueryExecutor executor) {
 ///
 /// Foreign keys are enabled by the database's `beforeOpen` hook, so
 /// `ON DELETE SET NULL` behaves like production.
-AppDatabase createTestDatabase() => createTestDatabaseOn(NativeDatabase.memory());
+AppDatabase createTestDatabase() =>
+    createTestDatabaseOn(NativeDatabase.memory());

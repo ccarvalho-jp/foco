@@ -28,7 +28,7 @@ class PomodoroSession {
     final Duration planned = Duration(minutes: plannedMinutes);
     final Duration used = status == PomodoroStatus.running
         ? Duration(seconds: accumulatedSeconds) +
-            now.difference(lastResumedAt ?? now)
+              now.difference(lastResumedAt ?? now)
         : Duration(seconds: accumulatedSeconds);
     final Duration remaining = planned - used;
     return remaining.isNegative ? Duration.zero : remaining;

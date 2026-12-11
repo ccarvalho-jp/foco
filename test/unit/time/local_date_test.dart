@@ -12,8 +12,13 @@ void main() {
   });
 
   /// A local wall-clock instant in Fortaleza (UTC-3) as an absolute [DateTime].
-  DateTime local(int year, int month, int day, [int hour = 0, int minute = 0]) =>
-      DateTime.utc(year, month, day, hour + 3, minute);
+  DateTime local(
+    int year,
+    int month,
+    int day, [
+    int hour = 0,
+    int minute = 0,
+  ]) => DateTime.utc(year, month, day, hour + 3, minute);
 
   group('LocalDate.from', () {
     test('23:59 e 00:01 caem em dias diferentes', () {

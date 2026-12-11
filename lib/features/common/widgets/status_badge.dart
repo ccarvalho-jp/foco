@@ -23,8 +23,10 @@ class StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final (Color background, Color foreground) =
-        _palette(tone, theme.brightness);
+    final (Color background, Color foreground) = _palette(
+      tone,
+      theme.brightness,
+    );
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -46,18 +48,22 @@ class StatusBadge extends StatelessWidget {
   (Color, Color) _palette(BadgeTone tone, Brightness brightness) {
     final bool dark = brightness == Brightness.dark;
     return switch (tone) {
-      BadgeTone.neutral => dark
-          ? (const Color(0xFF2A241E), const Color(0xFFEDE6DD))
-          : (FocoColors.paperDim, FocoColors.ink),
-      BadgeTone.danger => dark
-          ? (const Color(0xFF5C1F1B), const Color(0xFFF2B8B5))
-          : (const Color(0xFFF7DAD7), const Color(0xFF7A1A16)),
-      BadgeTone.success => dark
-          ? (const Color(0xFF1F3D24), const Color(0xFF9CCBA0))
-          : (const Color(0xFFD9E8DA), const Color(0xFF24552B)),
-      BadgeTone.warning => dark
-          ? (const Color(0xFF4A3708), const Color(0xFFE9C46A))
-          : (const Color(0xFFF3E4C2), const Color(0xFF5C4100)),
+      BadgeTone.neutral =>
+        dark
+            ? (const Color(0xFF2A241E), const Color(0xFFEDE6DD))
+            : (FocoColors.paperDim, FocoColors.ink),
+      BadgeTone.danger =>
+        dark
+            ? (const Color(0xFF5C1F1B), const Color(0xFFF2B8B5))
+            : (const Color(0xFFF7DAD7), const Color(0xFF7A1A16)),
+      BadgeTone.success =>
+        dark
+            ? (const Color(0xFF1F3D24), const Color(0xFF9CCBA0))
+            : (const Color(0xFFD9E8DA), const Color(0xFF24552B)),
+      BadgeTone.warning =>
+        dark
+            ? (const Color(0xFF4A3708), const Color(0xFFE9C46A))
+            : (const Color(0xFFF3E4C2), const Color(0xFF5C4100)),
     };
   }
 }

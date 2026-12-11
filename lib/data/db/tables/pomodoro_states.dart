@@ -12,9 +12,11 @@ import 'disciplines.dart';
 @DataClassName('PomodoroStateRow')
 class PomodoroStates extends Table {
   IntColumn get id => integer().customConstraint('NOT NULL CHECK (id = 1)')();
-  TextColumn get disciplineId => text()
-      .nullable()
-      .references(Disciplines, #id, onDelete: KeyAction.setNull)();
+  TextColumn get disciplineId => text().nullable().references(
+    Disciplines,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
   TextColumn get phase => text().map(const PomodoroPhaseConverter())();
   TextColumn get status => text().map(const PomodoroStatusConverter())();
   IntColumn get plannedMinutes => integer()();

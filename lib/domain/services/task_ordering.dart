@@ -51,8 +51,9 @@ abstract final class TaskOrdering {
   }
 
   static int _tieBreak(Task a, Task b) {
-    final int byPriority =
-        _priorityRank(b.priority).compareTo(_priorityRank(a.priority));
+    final int byPriority = _priorityRank(
+      b.priority,
+    ).compareTo(_priorityRank(a.priority));
     if (byPriority != 0) {
       return byPriority;
     }
@@ -60,8 +61,8 @@ abstract final class TaskOrdering {
   }
 
   static int _priorityRank(Priority priority) => switch (priority) {
-        Priority.high => 2,
-        Priority.medium => 1,
-        Priority.low => 0,
-      };
+    Priority.high => 2,
+    Priority.medium => 1,
+    Priority.low => 0,
+  };
 }

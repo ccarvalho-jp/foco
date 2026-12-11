@@ -19,22 +19,26 @@ void main() {
     final AppDatabase db = createTestDatabase();
     addTearDown(db.close);
 
-    await DisciplineRepository(db).upsert(Discipline(
-      id: 'd1',
-      name: 'Física',
-      colorValue: 3,
-      createdAt: now,
-      updatedAt: now,
-    ));
-    await TaskRepository(db).upsert(Task(
-      id: 't1',
-      disciplineId: 'd1',
-      title: 'Relatório',
-      priority: Priority.high,
-      status: TaskStatus.pending,
-      createdAt: now,
-      updatedAt: now,
-    ));
+    await DisciplineRepository(db).upsert(
+      Discipline(
+        id: 'd1',
+        name: 'Física',
+        colorValue: 3,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await TaskRepository(db).upsert(
+      Task(
+        id: 't1',
+        disciplineId: 'd1',
+        title: 'Relatório',
+        priority: Priority.high,
+        status: TaskStatus.pending,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
 
     await tester.pumpWidget(
       buildTestApp(db: db, home: const DisciplinesScreen(), now: now),
