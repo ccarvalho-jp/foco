@@ -6,10 +6,12 @@ import 'package:foco/data/db/database.dart';
 
 import 'support/app_harness.dart';
 import 'support/db.dart';
+import 'support/fake_notification_scheduler.dart';
 
 void main() {
-  testWidgets('app boots on the Hoje tab with the four destinations',
-      (WidgetTester tester) async {
+  testWidgets('app boots on the Hoje tab with the four destinations', (
+    WidgetTester tester,
+  ) async {
     final AppDatabase db = createTestDatabase();
     addTearDown(db.close);
 
@@ -17,7 +19,12 @@ void main() {
       ProviderScope(
         overrides: <Override>[
           databaseProvider.overrideWithValue(db),
-          minuteTickProvider.overrideWith((Ref ref) => const Stream<void>.empty()),
+          minuteTickProvider.overrideWith(
+            (Ref ref) => const Stream<void>.empty(),
+          ),
+          notificationSchedulerProvider.overrideWithValue(
+            FakeNotificationScheduler(),
+          ),
         ],
         child: const FocoApp(),
       ),

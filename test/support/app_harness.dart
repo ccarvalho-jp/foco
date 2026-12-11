@@ -6,6 +6,9 @@ import 'package:foco/app/providers.dart';
 import 'package:foco/app/theme/theme.dart';
 import 'package:foco/core/clock.dart';
 import 'package:foco/data/db/database.dart';
+import 'package:foco/data/notifications/notification_scheduler.dart';
+
+import 'fake_notification_scheduler.dart';
 
 /// Fixed clock for widget tests (never reads the real time).
 class FixedAppClock extends AppClock {
@@ -23,10 +26,14 @@ Widget buildTestApp({
   required AppDatabase db,
   required Widget home,
   DateTime? now,
+  NotificationScheduler? scheduler,
 }) {
   final List<Override> overrides = <Override>[
     databaseProvider.overrideWithValue(db),
     minuteTickProvider.overrideWith((Ref ref) => const Stream<void>.empty()),
+    notificationSchedulerProvider.overrideWithValue(
+      scheduler ?? FakeNotificationScheduler(),
+    ),
     if (now != null) clockProvider.overrideWithValue(FixedAppClock(now)),
   ];
 

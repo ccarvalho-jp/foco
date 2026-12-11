@@ -4,17 +4,24 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import 'app/app.dart';
+import 'app/providers.dart';
 import 'core/time/tz.dart';
+import 'data/notifications/notification_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   initTimezones();
 
   final tz.Location location = await _resolveDeviceLocation();
+  final NotificationService notifications = NotificationService();
+  await notifications.init();
 
   runApp(
     ProviderScope(
-      overrides: <Override>[tzLocationProvider.overrideWithValue(location)],
+      overrides: <Override>[
+        tzLocationProvider.overrideWithValue(location),
+        notificationServiceProvider.overrideWithValue(notifications),
+      ],
       child: const FocoApp(),
     ),
   );

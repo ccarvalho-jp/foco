@@ -37,8 +37,9 @@ class TaskTile extends ConsumerWidget {
         ? theme.colorScheme.outlineVariant
         : Color(discipline.colorValue);
 
-    final String statusLabel =
-        task.isDone ? 'Concluída' : (overdue ? 'Atrasada' : 'Pendente');
+    final String statusLabel = task.isDone
+        ? 'Concluída'
+        : (overdue ? 'Atrasada' : 'Pendente');
     final String disciplineLabel = discipline?.name ?? 'Sem disciplina';
     final List<String> meta = <String>[_priorityLabel(task.priority)];
     if (task.dueAt != null) {
@@ -76,8 +77,9 @@ class TaskTile extends ConsumerWidget {
                       task.title,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         fontWeight: FontWeight.w500,
-                        decoration:
-                            task.isDone ? TextDecoration.lineThrough : null,
+                        decoration: task.isDone
+                            ? TextDecoration.lineThrough
+                            : null,
                         color: task.isDone
                             ? theme.colorScheme.onSurfaceVariant
                             : null,
@@ -117,11 +119,12 @@ class TaskTile extends ConsumerWidget {
             updatedAt: now,
           );
     await ref.read(taskRepositoryProvider).upsert(updated);
+    await ref.read(reminderCoordinatorProvider).rescheduleAll();
   }
 }
 
 String _priorityLabel(Priority priority) => switch (priority) {
-      Priority.high => 'Alta',
-      Priority.medium => 'Média',
-      Priority.low => 'Baixa',
-    };
+  Priority.high => 'Alta',
+  Priority.medium => 'Média',
+  Priority.low => 'Baixa',
+};

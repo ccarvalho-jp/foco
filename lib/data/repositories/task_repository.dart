@@ -18,15 +18,22 @@ class TaskRepository {
         .map((List<TaskRow> rows) => rows.map(toTask).toList());
   }
 
+  Future<List<Task>> all() async {
+    final List<TaskRow> rows = await _db.select(_db.tasks).get();
+    return rows.map(toTask).toList();
+  }
+
   Future<Task?> findById(String id) async {
-    final TaskRow? row = await (_db.select(_db.tasks)
-          ..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    final TaskRow? row = await (_db.select(
+      _db.tasks,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
     return row == null ? null : toTask(row);
   }
 
   Future<void> upsert(Task task) {
-    return _db.into(_db.tasks).insertOnConflictUpdate(
+    return _db
+        .into(_db.tasks)
+        .insertOnConflictUpdate(
           TasksCompanion.insert(
             id: task.id,
             disciplineId: Value<String?>(task.disciplineId),

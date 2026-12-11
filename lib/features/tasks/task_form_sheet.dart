@@ -20,10 +20,8 @@ Future<void> showTaskForm(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (BuildContext _) => _TaskForm(
-      existing: existing,
-      initialDisciplineId: initialDisciplineId,
-    ),
+    builder: (BuildContext _) =>
+        _TaskForm(existing: existing, initialDisciplineId: initialDisciplineId),
   );
 }
 
@@ -38,8 +36,9 @@ class _TaskForm extends ConsumerStatefulWidget {
 }
 
 class _TaskFormState extends ConsumerState<_TaskForm> {
-  late final TextEditingController _title =
-      TextEditingController(text: widget.existing?.title ?? '');
+  late final TextEditingController _title = TextEditingController(
+    text: widget.existing?.title ?? '',
+  );
   late String? _disciplineId =
       widget.existing?.disciplineId ?? widget.initialDisciplineId;
   late DateTime? _dueAt = widget.existing?.dueAt;
@@ -69,20 +68,27 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
     );
     final TimeOfDay chosen = time ?? TimeOfDay.fromDateTime(initial);
     setState(() {
-      _dueAt = DateTime(date.year, date.month, date.day, chosen.hour, chosen.minute);
+      _dueAt = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        chosen.hour,
+        chosen.minute,
+      );
     });
   }
 
   Future<void> _save() async {
     final String title = _title.text.trim();
     if (title.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Dê um título à tarefa.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Dê um título à tarefa.')));
       return;
     }
     final DateTime now = ref.read(clockProvider).now();
-    final Task task = widget.existing?.copyWith(
+    final Task task =
+        widget.existing?.copyWith(
           title: title,
           disciplineId: () => _disciplineId,
           dueAt: () => _dueAt,
@@ -100,6 +106,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
           updatedAt: now,
         );
     await ref.read(taskRepositoryProvider).upsert(task);
+    await ref.read(reminderCoordinatorProvider).rescheduleAll();
     if (mounted) {
       Navigator.of(context).pop();
     }
@@ -111,6 +118,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
       return;
     }
     await ref.read(taskRepositoryProvider).delete(existing.id);
+    await ref.read(reminderCoordinatorProvider).rescheduleAll();
     if (mounted) {
       Navigator.of(context).pop();
     }
