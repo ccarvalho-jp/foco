@@ -149,6 +149,10 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                           child: CircularProgressIndicator(
                             value: progress.clamp(0, 1),
                             strokeWidth: 10,
+                            strokeCap: StrokeCap.round,
+                            backgroundColor: Theme.of(
+                              context,
+                            ).colorScheme.surfaceContainerHighest,
                           ),
                         ),
                         Text(

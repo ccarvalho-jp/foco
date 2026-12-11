@@ -7,21 +7,38 @@ const List<FontFeature> _tabularFigures = <FontFeature>[
   FontFeature.tabularFigures(),
 ];
 
-/// Escala: display 28 / title 22 / headline 18 / body 16 / label 14 / caption 12.
+/// Escala: display 30/46 · title 24 · headline 18/24 · body 16 · label 14 · caption 12.
+/// Títulos em serifada (Noto Serif do sistema no Android) para o ar de caderno.
 const TextTheme _baseTextTheme = TextTheme(
   displayLarge: TextStyle(
-    fontSize: 28,
+    fontFamily: 'serif',
+    fontSize: 30,
     fontWeight: FontWeight.w600,
     height: 1.2,
     fontFeatures: _tabularFigures,
   ),
+  displayMedium: TextStyle(
+    fontFamily: 'serif',
+    fontSize: 46,
+    fontWeight: FontWeight.w600,
+    height: 1.1,
+    fontFeatures: _tabularFigures,
+  ),
   titleLarge: TextStyle(
-    fontSize: 22,
+    fontFamily: 'serif',
+    fontSize: 24,
     fontWeight: FontWeight.w500,
     height: 1.25,
     fontFeatures: _tabularFigures,
   ),
+  headlineMedium: TextStyle(
+    fontFamily: 'serif',
+    fontSize: 24,
+    fontWeight: FontWeight.w500,
+    height: 1.2,
+  ),
   headlineSmall: TextStyle(
+    fontFamily: 'serif',
     fontSize: 18,
     fontWeight: FontWeight.w500,
     height: 1.3,
